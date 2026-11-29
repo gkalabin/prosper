@@ -1,7 +1,9 @@
 ---
+name: commit-message
 description: >-
   Generate a Linux-kernel-style (50/72) commit message for the current git
-  changes without modifying git state.
+  changes without modifying git state. Use when the user asks to write, draft,
+  or generate a commit message for staged or unstaged changes.
 ---
 
 # Commit Message
