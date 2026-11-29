@@ -280,16 +280,6 @@ function ShowMoreFooter({
         Showing {shownCount} of {totalCount}
       </span>
       <span className="flex gap-3.5">
-        {shownCount < totalCount && (
-          <TextButton
-            type="button"
-            tone="accent"
-            onClick={onMore}
-            disabled={disabled}
-          >
-            Show more
-          </TextButton>
-        )}
         {shownCount > SUGGESTIONS_PAGE_SIZE && (
           <TextButton
             type="button"
@@ -298,6 +288,16 @@ function ShowMoreFooter({
             disabled={disabled}
           >
             Show less
+          </TextButton>
+        )}
+        {shownCount < totalCount && (
+          <TextButton
+            type="button"
+            tone="accent"
+            onClick={onMore}
+            disabled={disabled}
+          >
+            Show more
           </TextButton>
         )}
       </span>
