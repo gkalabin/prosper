@@ -4,7 +4,6 @@ import {
   BankBalance,
 } from '@/app/(authenticated)/overview/balance';
 import {OpenBankingConnectionExpirationWarning} from '@/app/(authenticated)/overview/OpenBankingConnectionExpirationWarning';
-import {SignedDelta} from '@/app/(authenticated)/overview/signed-delta';
 import {Card, CardContent, CardHeader} from '@/components/ui/card';
 import {Amount} from '@/lib/Amount';
 import {AmountWithUnit} from '@/lib/AmountWithUnit';
@@ -12,8 +11,6 @@ import {useCoreDataContext} from '@/lib/context/CoreDataContext';
 import {useCurrentBalances} from '@/lib/context/CurrentBalancesContext';
 import {useDisplayCurrency} from '@/lib/context/DisplaySettingsContext';
 import {useMarketDataContext} from '@/lib/context/MarketDataContext';
-import {useTransactionDataContext} from '@/lib/context/TransactionDataContext';
-import {balancesAsOf} from '@/lib/model/balances';
 import {
   accountPageURL,
   accountsForBank,
@@ -27,13 +24,8 @@ import {Stock} from '@/lib/model/Stock';
 import {isStock} from '@/lib/model/Unit';
 import {useOpenBankingFetchMetadata} from '@/lib/openbanking/context';
 import {ChevronRightIcon, UsersIcon} from '@heroicons/react/24/outline';
-import {subDays} from 'date-fns';
 import Link from 'next/link';
 import {useId} from 'react';
-
-function accountCountLabel(count: number): string {
-  return `${count} ${count === 1 ? 'account' : 'accounts'}`;
-}
 
 export function BanksListItem({bank}: {bank: Bank}) {
   const displayCurrency = useDisplayCurrency();
@@ -51,19 +43,14 @@ export function BanksListItem({bank}: {bank: Bank}) {
           <div className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-secondary text-base font-bold text-foreground">
             {bank.name.charAt(0).toUpperCase()}
           </div>
-          <div className="min-w-0 flex-1">
-            <h2 id={cardHeaderId} className="truncate font-semibold">
-              <Link href={bankPageURL(bank)}>{bank.name}</Link>
-            </h2>
-            <div className="text-xs text-muted-foreground">
-              {accountCountLabel(activeAccounts.length)}
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="font-mono font-semibold">
-              <BankBalance amount={bankTotal} />
-            </div>
-            <BankChange30d accounts={accounts} />
+          <h2
+            id={cardHeaderId}
+            className="min-w-0 flex-1 truncate font-semibold"
+          >
+            <Link href={bankPageURL(bank)}>{bank.name}</Link>
+          </h2>
+          <div className="flex-none text-right font-mono font-semibold">
+            <BankBalance amount={bankTotal} />
           </div>
         </div>
         <OpenBankingConnectionExpirationWarning bank={bank} />
@@ -80,35 +67,6 @@ export function BanksListItem({bank}: {bank: Bank}) {
         </ul>
       </CardContent>
     </Card>
-  );
-}
-
-function BankChange30d({accounts}: {accounts: BankAccount[]}) {
-  const displayCurrency = useDisplayCurrency();
-  const {stocks} = useCoreDataContext();
-  const {exchange} = useMarketDataContext();
-  const {transactions} = useTransactionDataContext();
-  const balances = useCurrentBalances();
-  // Each endpoint is converted at its own date's rates so the delta reflects
-  // both balance moves and market drift.
-  const before = balancesAsOf(
-    transactions,
-    stocks,
-    subDays(Date.now(), 30).getTime()
-  ).sum(accounts, displayCurrency, exchange);
-  const after = balances.sum(accounts, displayCurrency, exchange);
-  if (!before || !after) {
-    // When either sum is unavailable (some holding can't be converted at that date)
-    // the change is omitted rather than showing a misleading delta from a dropped holding.
-    return null;
-  }
-  const delta = after.subtract(before);
-  return (
-    <SignedDelta
-      delta={delta}
-      label="30d"
-      className="font-mono text-xs font-normal"
-    />
   );
 }
 
