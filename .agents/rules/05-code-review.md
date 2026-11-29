@@ -60,8 +60,10 @@ description: When reviewing code or making changes
 
 ### When Making Changes
 
-- Run `npm run lint` to check for linting errors.
-- Run `npm run test` to verify unit test coverage.
-- Run `npm run test:e2e` to verify end-to-end test coverage.
+- Run `make lint` to run the full lint suite (ESLint, TypeScript, Prettier,
+  golangci-lint, buf, typos, gitleaks).
+- Run unit tests: `cd frontend && npm test` and/or
+  `cd backend && go test ./...`.
+- Run end-to-end tests when relevant: `cd e2e && npx playwright test`.
 - Run relevant tests before considering work complete.
 - Self-review changes before marking as done.

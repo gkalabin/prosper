@@ -13,8 +13,8 @@ personal expense tracking application.
 - **Purpose:** Personal finance and expense tracking. Helps users manage
   finances, track expenses, and monitor net worth across multiple
   currencies/assets.
-- **Tech Stack Summary:** Next.js (App Router), TypeScript, Prisma (MySQL),
-  Tailwind CSS, Docker.
+- **Tech Stack Summary:** Next.js (App Router), TypeScript, Tailwind CSS, Go
+  (gRPC, `sqlx`), MySQL, Docker.
 
 ## General Coding Standards
 
@@ -35,14 +35,11 @@ personal expense tracking application.
 1. **Clean Code:** Prioritize readability and modularity. Avoid magic numbers
    and hardcoded strings.
 1. **Imports:** In typescript app logic (except e2e tests) use absolute imports
-   with '@' meaning root. Example: `import {notEmpty} from '@/lib/util';`
-1. **Git Commit Messages:**
-   - **Format:**
-     - Summary line: concise, max 60 characters.
-     - No prefixes (e.g., feat, chore, fix) in the summary line.
-     - Empty line after summary.
-     - Description: wrap at 72 characters.
-   - **Content:**
-     - Explain the _reason_ (context/problem) and the _solution_ (high-level).
-     - Do _not_ explain specific code changes (the diff shows _what_ changed).
-     - Focus on the "why".
+   with '@' meaning root. Example: `import {notEmpty} from '@/lib/util/util';`
+1. **Git Commit Messages:** Follow the `commit-message` skill (Linux-kernel
+   50/72 style):
+   - **Subject:** imperative mood, lower-case after any `scope:` prefix, no
+     trailing period, max 50 characters.
+   - **Body:** blank line after subject, wrapped at 72 characters; explain _why_
+     and non-obvious behavior, ordered by user impact, omitting low-level
+     plumbing details. Skip only for truly trivial changes.

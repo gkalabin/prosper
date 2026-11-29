@@ -14,8 +14,8 @@ description: When working on client-side features
 ### Styling Guidelines
 
 - **Framework:** Tailwind CSS.
-- **Class Management:** Use `clsx` and `tailwind-merge` for conditional
-  rendering.
+- **Class Management:** Use `cn` (`@/lib/utils`, backed by `tailwind-merge`) for
+  conditional classes.
 - **Libraries:** Radix UI and Headless UI for accessible, unstyled primitives.
 - **Design Language:** Follow existing Tailwind patterns; ensure UX consistency.
 

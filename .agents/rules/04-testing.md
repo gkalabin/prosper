@@ -7,16 +7,16 @@ description: When working on tests
 
 ### Unit Testing
 
-- **Framework:** Jest.
+- **Frontend:** Jest (`cd frontend && npm test`).
+- **Backend:** Go `testing` (`cd backend && go test ./...`).
 - **Scope:** Critical business logic and utilities.
 - **Mocks:** Mock external API calls (e.g., Open Banking, Exchange Rates).
-- Use `npm run test` to run unit tests.
 
 ### End-to-End (E2E) Testing
 
 - **Framework:** Playwright.
-- **Location:** `e2e` directory at project root.
-- **Structure:** One `.spec.ts` file per feature.
+- **Location:** `e2e/` directory at project root (`e2e/specs/` grouped by
+  feature).
 - **Selectors:**
   - **Do NOT** use test IDs unless absolutely necessary.
   - **Prefer** semantic locators (e.g., `getByRole`, `getByText`, `getByLabel`).
@@ -27,7 +27,8 @@ description: When working on tests
   same value in every single test.
 - Tests should be hermetic, there should be no external API calls to fetch data
   like exchange rate or stock market data.
-- Use `npx playwright test` to run end-to-end tests.
+- Start the e2e database with `npm --prefix e2e run db:up` and run tests with
+  `cd e2e && npx playwright test`.
 - When debugging e2e tests, use `localhost:3003` to access the app.
 
 #### E2E testing strategy
