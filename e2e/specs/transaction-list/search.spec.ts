@@ -68,6 +68,11 @@ test.describe('Transaction List Search', () => {
     await expect(listPage.getTransactionListItem('M&S')).toHaveCount(0);
     await expect(listPage.getTransactionListItem('Waitrose')).toHaveCount(1);
     await expect(listPage.getTransactionListItem('Lidl')).toHaveCount(0);
+    // by month
+    await listPage.search('date:2025-06');
+    await expect(listPage.getTransactionListItem('M&S')).toHaveCount(0);
+    await expect(listPage.getTransactionListItem('Waitrose')).toHaveCount(1);
+    await expect(listPage.getTransactionListItem('Lidl')).toHaveCount(1);
     // no match
     await listPage.search('date=2025-06-10');
     await expect(listPage.getTransactionListItem('M&S')).toHaveCount(0);

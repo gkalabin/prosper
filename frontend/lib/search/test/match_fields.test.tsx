@@ -78,4 +78,16 @@ describe('search: match individual fields', () => {
       results: [{id: 5, vendor: 'Starbucks', amountNanos: 3250000000n}],
     });
   });
+
+  test('can find by month without field prefix', () => {
+    const t1 = tx('Starbucks', 3.25, 'Amex > Gold', 'Coffee');
+    const t2 = tx('Tesco', 10, 'HSBC > Current', 'Food');
+    t1.timestampEpoch = new Date('2026-04-15 10:00 UTC').getTime();
+    t2.timestampEpoch = new Date('2026-05-02 10:00 UTC').getTime();
+    const params = modelParams([t1, t2]);
+    expectSearch({
+      q: {query: '2026-04', ...params},
+      results: [{vendor: 'Starbucks', amountNanos: 3250000000n}],
+    });
+  });
 });

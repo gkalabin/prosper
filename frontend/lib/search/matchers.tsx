@@ -23,7 +23,17 @@ import {
   outgoingBankAccount,
 } from '@/lib/model/transaction/Transfer';
 import {parseAmountAsNanos} from '@/lib/util/util';
-import {format, isAfter, isBefore, isSameDay, parse} from 'date-fns';
+import {
+  endOfDay,
+  endOfMonth,
+  format,
+  isAfter,
+  isBefore,
+  isValid,
+  isWithinInterval,
+  parse,
+  type Interval,
+} from 'date-fns';
 
 export enum CaseMatch {
   Exact,
@@ -368,11 +378,24 @@ function matchTagId(t: Transaction, term: string): boolean {
   return false;
 }
 
-function matchDate(t: Transaction, term: string): boolean {
-  if (!term.match(/^\d{4}-\d{2}-\d{2}$/)) {
-    return false;
+const DATE_FORMATS = [
+  {pattern: 'yyyy-MM-dd', end: endOfDay},
+  {pattern: 'yyyy-MM', end: endOfMonth},
+];
+
+function parseDateInterval(term: string): Interval | null {
+  for (const {pattern, end} of DATE_FORMATS) {
+    const start = parse(term, pattern, new Date());
+    if (isValid(start) && format(start, pattern) === term) {
+      return {start, end: end(start)};
+    }
   }
-  return format(t.timestampEpoch, 'yyyy-MM-dd') == term;
+  return null;
+}
+
+function matchDate(t: Transaction, term: string): boolean {
+  const interval = parseDateInterval(term);
+  return interval !== null && isWithinInterval(t.timestampEpoch, interval);
 }
 
 function matchType(t: Transaction, term: string): boolean {
@@ -399,20 +422,19 @@ function compareDate(
   term: string,
   op: ComparisonOperator
 ): boolean {
-  const txDate = new Date(t.timestampEpoch);
-  const termDate = parse(term, 'yyyy-MM-dd', new Date());
+  const interval = parseDateInterval(term);
+  if (!interval) {
+    return false;
+  }
   switch (op) {
     case ComparisonOperator.LessThan:
-      return isBefore(txDate, termDate);
+      return isBefore(t.timestampEpoch, interval.start);
     case ComparisonOperator.LessThanOrEqual:
-      return isSameDay(txDate, termDate) || isBefore(txDate, termDate);
+      return !isAfter(t.timestampEpoch, interval.end);
     case ComparisonOperator.GreaterThan:
-      // Currently only date values are supported, so when user types date>2022-01-01
-      // they want the date to be 2022-01-02 and after,
-      // they don't mean midnight of the provided date.
-      return !isSameDay(txDate, termDate) && isAfter(txDate, termDate);
+      return isAfter(t.timestampEpoch, interval.end);
     case ComparisonOperator.GreaterThanOrEqual:
-      return isSameDay(txDate, termDate) || isAfter(txDate, termDate);
+      return !isBefore(t.timestampEpoch, interval.start);
   }
 }
 
