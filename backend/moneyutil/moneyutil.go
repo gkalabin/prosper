@@ -4,6 +4,7 @@ package moneyutil
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -33,7 +34,7 @@ func RoundNanosToCent(nanos int64) int64 {
 // FloatUnitsToNanos converts a whole-unit float (e.g. dollars, EURUSD rate)
 // into nanos. Used by data sources that hand back JSON numbers.
 func FloatUnitsToNanos(units float64) int64 {
-	return int64(units * float64(NanosPerUnit))
+	return int64(math.Round(units * float64(NanosPerUnit)))
 }
 
 // ParseDecimalToNanos converts a fixed-point decimal string like "12.34"
