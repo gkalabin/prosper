@@ -1,0 +1,28 @@
+// Replace stock origins from 50unattended-upgrades rather than appending so
+// the active set stays explicit.
+#clear Unattended-Upgrade::Origins-Pattern;
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,codename=${distro_codename},label=Debian";
+    "origin=Debian,codename=${distro_codename},label=Debian-Security";
+    "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+    "origin=Debian,codename=${distro_codename}-updates";
+    "origin=Raspberry Pi Foundation,codename=${distro_codename},label=Raspberry Pi Foundation";
+    "origin=Docker,label=Docker CE";
+};
+
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
+
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+// Runs away from midnight, when the nightly DB backup timer fires.
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";
+
+Unattended-Upgrade::SyslogEnable "true";
+
+// Keep locally modified config files instead of skipping upgrades on dpkg
+// conffile prompts.
+DPkg::Options {
+    "--force-confdef";
+    "--force-confold";
+};

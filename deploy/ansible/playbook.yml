@@ -23,6 +23,7 @@
     - prosper
     - db_restore
     - db_backup
+    - unattended_upgrades
 
   post_tasks:
     # Start only after db_restore has seeded the database, so the app does not

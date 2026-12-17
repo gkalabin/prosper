@@ -13,10 +13,10 @@ required roles give you everything Prosper needs to serve over HTTPS:
 Add these to any box and Prosper runs, co-hosted with whatever else lives there.
 
 The rest is optional — there for when you're provisioning a bare machine rather
-than co-hosting on one that's already set up. SSH lockdown and fail2ban harden a
-box that's freshly exposed to the internet, and `ddclient` keeps your DNS
-pointed at a home server whose WAN IP changes. On a VM with a static IP that's
-already hardened, leave them off.
+than co-hosting on one that's already set up. SSH lockdown, fail2ban, and
+`unattended-upgrades` harden a box that's freshly exposed to the internet, and
+`ddclient` keeps your DNS pointed at a home server whose WAN IP changes. On a VM
+with a static IP that's already hardened, leave them off.
 
 Everything you need lives under `deploy/ansible/`: the shared `playbook.yml`,
 the roles that do the work, and one `example/` env you copy as a starting point.
@@ -105,7 +105,9 @@ Edit the vault, then re-run the step 5 command:
 
 App **code** updates roll out on the server via `prosper-update.timer`, which
 pulls the newest published image for the tracked branch and restarts the app —
-no playbook re-run needed.
+no playbook re-run needed. OS and Docker packages stay current automatically via
+`unattended-upgrades`, rebooting overnight when a kernel or system update
+requires one.
 
 ## Multiple environments
 
