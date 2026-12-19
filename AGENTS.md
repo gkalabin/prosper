@@ -37,6 +37,8 @@ Rules distilled from review feedback. Apply to any language or module.
   expression (window sizes, sample counts, thresholds) gets a named constant. A
   literal that also appears in user-facing text must drive that text too, not be
   duplicated.
+- Don't hoist CSS/Tailwind `className` strings into constants — keep styling
+  inline on the element.
 
 ## Config
 
@@ -79,6 +81,27 @@ Rules distilled from review feedback. Apply to any language or module.
   is added. Describe what the value **is**, not who reads it.
 - Restructure to eliminate edge-case branches (e.g. do the empty-safe work first
   instead of `if len == 0 { return }`).
+- Don't pass boolean flag parameters to switch a helper's behavior. Handle
+  special cases at the call site or use separate functions.
+- Prefer one uniform format or code path over branching for minor variations
+  when the uniform path is good enough everywhere.
+- Don't bolt optional mode-switching fields onto a shared component or API to
+  serve two divergent use cases. Either unify callers on one contract or split
+  into focused components.
+- Don't probe runtime DOM/browser state (`useEffect`, `getComputedStyle`, etc.)
+  when the value is available statically from imports or configuration.
+
+## UI & Design
+
+- Use standard Tailwind scale utilities (`tracking-widest`, `p-4`, `h-36`)
+  rather than arbitrary bracket values (`tracking-[0.16em]`) unless no standard
+  token fits.
+- Match chart type and scale to the data: discrete totals (e.g. spend per
+  period) start at zero with readable values; zoomed non-zero baselines belong
+  only to continuous series (e.g. balances over time). Every chart must convey
+  clear magnitudes at a glance, not just a bare shape.
+- Match the layout and surface treatment of sibling views (e.g. seamless
+  sections vs cards) for visual consistency across pages.
 
 ## Scope
 
@@ -98,3 +121,5 @@ Rules distilled from review feedback. Apply to any language or module.
   revert commits.
 - Do not check git history unless you must. If you need to fix a bug, it doesn't
   matter if it's a new problem or existing one.
+- Commit messages: keep the body focused on **why** the change is needed rather
+  than enumerating **what** changed.
