@@ -34,7 +34,13 @@ export type HorizontalBarNumbersProps = {
 export type SparklineProps = {
   title: string;
   currency: Currency;
-  data: Array<{timestamp: number; amount: Amount; label?: string}>;
+  data: Array<LabeledAmount>;
+};
+
+export type CompactBarProps = {
+  title: string;
+  currency: Currency;
+  data: Array<LabeledAmount>;
 };
 
 export type StackedBarProps = {
@@ -60,10 +66,16 @@ type NamedNumber = {
   amount: number;
 };
 
+export type LabeledAmount = {
+  label: string;
+  amount: Amount;
+};
+
 export interface ChartsLibrary {
   Line(props: TimeseriesMoneyProps | TimeseriesNumbersProps): JSX.Element;
   Bar(props: TimeseriesMoneyProps | TimeseriesNumbersProps): JSX.Element;
   Sparkline(props: SparklineProps): JSX.Element;
+  CompactBar(props: CompactBarProps): JSX.Element;
   StackedBar(props: StackedBarProps): JSX.Element;
   HorizontalBar(
     props: HorizontalBarMoneyProps | HorizontalBarNumbersProps

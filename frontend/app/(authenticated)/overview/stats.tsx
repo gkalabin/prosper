@@ -134,6 +134,10 @@ function NetWorthHistory() {
   if (timeline.length < 2) {
     return null;
   }
+  const sparklineData = timeline.map(point => ({
+    label: format(point.timestamp, "d MMM ''yy"),
+    amount: point.amount,
+  }));
   return (
     <>
       <div className="mt-3 font-mono text-sm font-semibold">
@@ -146,7 +150,7 @@ function NetWorthHistory() {
         <Charts.Sparkline
           title="Net worth"
           currency={displayCurrency}
-          data={timeline}
+          data={sparklineData}
         />
         <NetWorthEndpoints timeline={timeline} />
       </div>

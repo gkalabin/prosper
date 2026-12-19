@@ -1,7 +1,6 @@
 'use client';
 import {useExchangedTransactions} from '@/app/(authenticated)/stats/modelHelpers';
 import {Charts} from '@/components/charts';
-import {Card, CardContent, CardHeader} from '@/components/ui/card';
 import {ExchangedTransactions} from '@/lib/ExchangedTransactions';
 import {useTransactionDataContext} from '@/lib/context/TransactionDataContext';
 import {Trip} from '@/lib/model/Trip';
@@ -32,23 +31,23 @@ export function YearlyTrend({tripsByYear}: {tripsByYear: Map<number, Trip[]>}) {
       return {year, yearTotal};
     });
   return (
-    <Card className="rounded-2xl">
-      <CardHeader className="px-4 pb-0 pt-3">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          Yearly trend
-        </h2>
-      </CardHeader>
-      <CardContent className="px-4 pb-3 pt-1">
-        <Charts.Sparkline
+    <section className="px-1 py-4" aria-labelledby="yearly-trend-heading">
+      <h2
+        id="yearly-trend-heading"
+        className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
+      >
+        Yearly trend
+      </h2>
+      <div className="mt-2">
+        <Charts.CompactBar
           title="Yearly travel spend"
           currency={currency}
           data={chronological.map(y => ({
-            timestamp: Date.UTC(y.year, 0, 1),
-            amount: y.yearTotal,
             label: String(y.year),
+            amount: y.yearTotal,
           }))}
         />
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

@@ -1,8 +1,11 @@
 'use client';
+import {splineSansMono} from '@/app/fonts';
 import {
   ChartsLibrary,
+  CompactBarProps,
   HorizontalBarMoneyProps,
   HorizontalBarNumbersProps,
+  LabeledAmount,
   SparklineProps,
   StackedBarProps,
   TimeseriesMoneyProps,
@@ -12,7 +15,6 @@ import {Echart} from '@/components/charts/Echart';
 import {Amount} from '@/lib/Amount';
 import {Currency, formatCurrency} from '@/lib/model/Currency';
 import {formatInterval, sliceInterval} from '@/lib/util/time';
-import {cn} from '@/lib/utils';
 import {type EChartsOption} from 'echarts';
 import {type TooltipComponentOption} from 'echarts/components';
 import {CallbackDataParams} from 'echarts/types/dist/shared';
@@ -97,70 +99,69 @@ function isTimeseriesNumberProps(
 }
 
 // Theme colours (--foreground, --muted-foreground); ECharts cannot resolve CSS variables.
-const SPARKLINE_COLOR = '#1b1a17';
-const SPARKLINE_AXIS_LABEL_COLOR = '#9a9488';
-const SPARKLINE_FILL_OPACITY = 0.13;
+const MINIMAL_CHART_COLOR = '#1b1a17';
+const MINIMAL_AXIS_LABEL_COLOR = '#9a9488';
+const MINIMAL_AXIS_FONT_SIZE = 12;
+const MINIMAL_AXIS_MARGIN = 8;
+const SPARKLINE_FILL_TOP = 'rgba(27, 26, 23, 0.14)';
+const SPARKLINE_FILL_BOTTOM = 'rgba(27, 26, 23, 0)';
+const SPARKLINE_SMOOTHNESS = 0.4;
+const SPARKLINE_LINE_WIDTH = 2;
+const SPARKLINE_ENDPOINT_SIZE = 7;
+const COMPACT_BAR_COLOR = 'rgba(27, 26, 23, 0.85)';
+const COMPACT_BAR_BASELINE_COLOR = 'rgba(27, 26, 23, 0.16)';
+const COMPACT_BAR_CORNER_RADIUS = 6;
+const COMPACT_BAR_MAX_WIDTH = 36;
+const COMPACT_BAR_CATEGORY_GAP = '36%';
+const COMPACT_BAR_VALUE_FONT_SIZE = 11;
+const COMPACT_BAR_VALUE_DISTANCE = 6;
+const COMPACT_BAR_TOP_PADDING = 24;
 
 function Sparkline({title, currency, data}: SparklineProps) {
   const values = data.map(d => d.amount.round().dollar());
-  const hasLabels = data.some(d => d.label !== undefined);
   return (
     <div data-chart-title={title} data-chart-values={JSON.stringify(values)}>
       <Echart
-        className={cn('w-full', hasLabels ? 'h-44' : 'h-32')}
+        className="h-32 w-full"
         option={{
-          grid: hasLabels
-            ? {
-                left: 2,
-                right: 4,
-                top: 8,
-                bottom: 0,
-                outerBoundsMode: 'same',
-                outerBoundsContain: 'axisLabel',
-              }
-            : {left: 0, right: 0, top: 8, bottom: 0},
+          grid: {left: 0, right: 6, top: 8, bottom: 0},
           xAxis: {
             type: 'category',
-            show: hasLabels,
+            show: false,
             boundaryGap: false,
-            data: hasLabels
-              ? data.map(
-                  d =>
-                    `${d.label ?? ''}\n${formatCompactCurrency(currency, d.amount.round())}`
-                )
-              : data.map(d => d.timestamp),
-            axisLine: {show: false},
-            axisTick: {show: false},
-            axisLabel: {
-              hideOverlap: true,
-              showMinLabel: true,
-              showMaxLabel: true,
-              alignMinLabel: 'left',
-              alignMaxLabel: 'right',
-              color: SPARKLINE_AXIS_LABEL_COLOR,
-              fontSize: 12,
-              lineHeight: 16,
-              margin: 8,
-            },
+            data: data.map(d => d.label),
           },
           yAxis: {type: 'value', show: false, scale: true},
           tooltip: {
             trigger: 'axis',
-            formatter: sparklineTooltipFormatter(currency, data),
+            formatter: labeledAmountTooltipFormatter(currency, data),
           },
-          color: [SPARKLINE_COLOR],
+          color: [MINIMAL_CHART_COLOR],
           series: [
             {
               type: 'line',
               name: title,
               data: values,
               showSymbol: false,
-              smooth: true,
-              lineStyle: {width: 2},
-              areaStyle: {opacity: SPARKLINE_FILL_OPACITY},
+              smooth: SPARKLINE_SMOOTHNESS,
+              smoothMonotone: 'x',
+              lineStyle: {width: SPARKLINE_LINE_WIDTH},
+              areaStyle: {
+                color: {
+                  type: 'linear',
+                  x: 0,
+                  y: 0,
+                  x2: 0,
+                  y2: 1,
+                  colorStops: [
+                    {offset: 0, color: SPARKLINE_FILL_TOP},
+                    {offset: 1, color: SPARKLINE_FILL_BOTTOM},
+                  ],
+                },
+              },
               markPoint: {
                 symbol: 'circle',
-                symbolSize: 7,
+                symbolSize: SPARKLINE_ENDPOINT_SIZE,
                 data: [
                   {name: title, coord: [values.length - 1, values.at(-1) ?? 0]},
                 ],
@@ -174,9 +175,93 @@ function Sparkline({title, currency, data}: SparklineProps) {
   );
 }
 
-function sparklineTooltipFormatter(
+function CompactBar({title, currency, data}: CompactBarProps) {
+  const values = data.map(d => d.amount.round().dollar());
+  return (
+    <div data-chart-title={title} data-chart-values={JSON.stringify(values)}>
+      <Echart
+        className="h-40 w-full"
+        option={{
+          grid: {
+            left: 4,
+            right: 4,
+            top: COMPACT_BAR_TOP_PADDING,
+            bottom: 0,
+            outerBoundsMode: 'same',
+            outerBoundsContain: 'axisLabel',
+          },
+          xAxis: {
+            type: 'category',
+            data: data.map(d => d.label),
+            axisLine: {
+              show: true,
+              lineStyle: {color: COMPACT_BAR_BASELINE_COLOR, width: 1},
+            },
+            axisTick: {show: false},
+            axisLabel: {
+              hideOverlap: true,
+              color: MINIMAL_AXIS_LABEL_COLOR,
+              fontFamily: splineSansMono.style.fontFamily,
+              fontSize: MINIMAL_AXIS_FONT_SIZE,
+              margin: MINIMAL_AXIS_MARGIN,
+            },
+          },
+          yAxis: {
+            type: 'value',
+            show: false,
+            min: value => Math.min(0, value.min),
+          },
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: {type: 'none'},
+            formatter: labeledAmountTooltipFormatter(currency, data),
+          },
+          series: [
+            {
+              type: 'bar',
+              name: title,
+              data: values,
+              barMaxWidth: COMPACT_BAR_MAX_WIDTH,
+              barCategoryGap: COMPACT_BAR_CATEGORY_GAP,
+              itemStyle: {
+                color: COMPACT_BAR_COLOR,
+                borderRadius: [
+                  COMPACT_BAR_CORNER_RADIUS,
+                  COMPACT_BAR_CORNER_RADIUS,
+                  0,
+                  0,
+                ],
+              },
+              emphasis: {
+                itemStyle: {color: MINIMAL_CHART_COLOR},
+              },
+              label: {
+                show: true,
+                position: 'top',
+                distance: COMPACT_BAR_VALUE_DISTANCE,
+                formatter: params => {
+                  const point = data[params.dataIndex];
+                  return point
+                    ? formatCompactCurrency(currency, point.amount.round())
+                    : '';
+                },
+                color: MINIMAL_CHART_COLOR,
+                fontFamily: splineSansMono.style.fontFamily,
+                fontSize: COMPACT_BAR_VALUE_FONT_SIZE,
+                fontWeight: 500,
+              },
+              labelLayout: {hideOverlap: true},
+            },
+          ],
+        }}
+      />
+    </div>
+  );
+}
+
+function labeledAmountTooltipFormatter(
   c: Currency,
-  data: SparklineProps['data']
+  data: Array<LabeledAmount>
 ): TooltipFormatterCallback {
   return (params: ToolTipFormatterParams) => {
     const first = Array.isArray(params) ? params[0] : params;
@@ -184,12 +269,12 @@ function sparklineTooltipFormatter(
       return '';
     }
     const formatted = mustFormatCurrency(c, first.value);
-    const label = data[first.dataIndex]?.label;
-    return label ? `${label} · ${formatted}` : formatted;
+    const point = data[first.dataIndex];
+    return point ? `${point.label} · ${formatted}` : formatted;
   };
 }
 
-// Formats an amount compactly for tight axis labels (e.g. £25.3k, £5.6k, £998).
+// Formats an amount compactly for tight bar labels (e.g. £25.3k, £7.5k, £998).
 function formatCompactCurrency(currency: Currency, amount: Amount): string {
   return formatCurrency(currency, amount, {
     notation: 'compact',
@@ -380,6 +465,7 @@ export const Echarts: ChartsLibrary = {
   Line,
   Bar,
   Sparkline,
+  CompactBar,
   HorizontalBar,
   StackedBar,
 };
