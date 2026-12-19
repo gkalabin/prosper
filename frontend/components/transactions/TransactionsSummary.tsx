@@ -1,10 +1,5 @@
 import {useExchangedTransactions} from '@/app/(authenticated)/stats/modelHelpers';
-import {AmountWithCurrency} from '@/lib/AmountWithCurrency';
-import {
-  Transaction,
-  isExpense,
-  isIncome,
-} from '@/lib/model/transaction/Transaction';
+import {Transaction} from '@/lib/model/transaction/Transaction';
 import {differenceInCalendarMonths, format} from 'date-fns';
 
 // Human-readable length of the period the transactions cover, e.g. "1 mo" or "4.4 yrs".
@@ -72,16 +67,7 @@ export function MatchedTransactionsSummary({
   transactions: Transaction[];
 }) {
   const {input, failed} = useExchangedTransactions(transactions);
-
-  let net = AmountWithCurrency.zero(input.currency());
-  for (const {t, allParties} of input.transactions()) {
-    if (isIncome(t)) {
-      net = net.add(allParties);
-    }
-    if (isExpense(t)) {
-      net = net.subtract(allParties);
-    }
-  }
+  const net = input.totalIncome().subtract(input.totalExpenses()).allParties;
 
   const matchedSpan = span(transactions);
   const meta = [

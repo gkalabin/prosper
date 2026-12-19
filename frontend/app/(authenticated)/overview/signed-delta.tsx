@@ -37,7 +37,7 @@ export function SignedDelta({
   const sign = delta.isPositive() ? '+' : '-';
   const percent =
     base && !base.isZero()
-      ? (delta.abs().dollar() / base.abs().dollar()) * 100
+      ? AmountWithCurrency.percentage({part: delta.abs(), total: base.abs()})
       : null;
   return (
     <span className={cn('inline-flex items-center gap-1.5', className)}>

@@ -23,6 +23,21 @@ export class AmountWithCurrency extends Amount {
     });
   }
 
+  // Returns `part` as a percentage of a non-zero `total` in the same currency.
+  public static percentage({
+    part,
+    total,
+  }: {
+    part: AmountWithCurrency;
+    total: AmountWithCurrency;
+  }): number {
+    part.assertSameCurrency(total);
+    if (total.isZero()) {
+      throw new Error('Cannot compute percentage of zero');
+    }
+    return (100 * Number(part.nanos())) / Number(total.nanos());
+  }
+
   public getCurrency() {
     return this.currency;
   }
@@ -72,6 +87,13 @@ export class AmountWithCurrency extends Amount {
     this.assertSameCurrency(other);
     return new AmountWithCurrency({
       amountNanos: super.subtract(other).nanos(),
+      currency: this.currency,
+    });
+  }
+
+  public divide(divisor: Amount): AmountWithCurrency {
+    return new AmountWithCurrency({
+      amountNanos: super.divide(divisor).nanos(),
       currency: this.currency,
     });
   }

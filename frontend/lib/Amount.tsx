@@ -46,6 +46,16 @@ export class Amount {
     });
   }
 
+  // Divides by a non-zero Amount, truncating toward zero at nano precision.
+  public divide(divisor: Amount): Amount {
+    if (divisor.isZero()) {
+      throw new Error('Cannot divide by zero');
+    }
+    return new Amount({
+      amountNanos: (this.amountNanos * NANOS_PER_UNIT) / divisor.amountNanos,
+    });
+  }
+
   public round(): Amount {
     if (!this.isRound()) {
       return new Amount({

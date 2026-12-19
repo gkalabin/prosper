@@ -12,7 +12,6 @@ import {
   SortingMode,
 } from '@/components/transactions/SortableTransactionsList';
 import {TextButton} from '@/components/ui/text-button';
-import {AmountWithCurrency} from '@/lib/AmountWithCurrency';
 import {ExchangedTransactions} from '@/lib/ExchangedTransactions';
 import {useTransactionDataContext} from '@/lib/context/TransactionDataContext';
 import {AppData} from '@/lib/model/AppDataModel';
@@ -31,19 +30,13 @@ function TripSpendingStats({input}: {input: ExchangedTransactions}) {
 }
 
 function TripTextSummary({input}: {input: ExchangedTransactions}) {
-  let spentAllParties = AmountWithCurrency.zero(input.currency());
-  let spentOwnShare = AmountWithCurrency.zero(input.currency());
-  for (const {ownShare, allParties} of input.expenses()) {
-    spentAllParties = spentAllParties.add(allParties);
-    spentOwnShare = spentOwnShare.add(ownShare);
-  }
+  const spend = input.totalExpenses().subtract(input.totalIncome());
   return (
     <>
-      <div>Gross amount: {spentAllParties.format()}</div>
+      <div>Gross amount: {spend.allParties.format()}</div>
       <div>
-        Net amount, own share only: {spentOwnShare.format()} (
-        {Math.round((100 * spentOwnShare.dollar()) / spentAllParties.dollar())}
-        %)
+        Net amount, own share only: {spend.ownShare.format()} (
+        {spend.ownSharePercent()}%)
       </div>
     </>
   );

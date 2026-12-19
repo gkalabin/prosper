@@ -3,7 +3,6 @@ import {useExchangedIntervalTransactions} from '@/app/(authenticated)/stats/mode
 import {ExpenseByTopCategoryChart} from '@/components/charts/aggregate/ExpenseByTopCategory';
 import {MonthlyTransactionCount} from '@/components/charts/timeseries/MonthlyTransactionCount';
 import {TimelineAmountsChart} from '@/components/charts/timeseries/TimelineAmountsChart';
-import {AmountWithCurrency} from '@/lib/AmountWithCurrency';
 import {ExchangedIntervalTransactions} from '@/lib/ExchangedTransactions';
 import {
   Transaction,
@@ -110,8 +109,7 @@ function IncomeOrExenseStats({
 }) {
   const spentOrReceived = kind == 'income' ? 'received' : 'spent';
   const incomeOrExpenseCapital = capitalize(kind);
-  let totalGross = AmountWithCurrency.zero(input.currency());
-  let totalNet = AmountWithCurrency.zero(input.currency());
+  const total = kind == 'expense' ? input.totalExpenses() : input.totalIncome();
   const grossPerMonth = new MoneyTimeseries(
     input.currency(),
     Granularity.MONTHLY
@@ -122,22 +120,17 @@ function IncomeOrExenseStats({
   );
   const transactions = kind == 'expense' ? input.expenses() : input.income();
   for (const {t, ownShare, allParties} of transactions) {
-    totalNet = totalNet.add(ownShare);
     netPerMonth.increment(t.timestampEpoch, ownShare);
-    totalGross = totalGross.add(allParties);
     grossPerMonth.increment(t.timestampEpoch, allParties);
   }
   return (
     <div>
       <div className="mb-2 ml-2 text-sm text-slate-600">
         <div>
-          Total: {totalGross.round().format()} (gross) /{' '}
-          {totalNet.round().format()} (net)
+          Total: {total.allParties.round().format()} (gross) /{' '}
+          {total.ownShare.round().format()} (net)
         </div>
-        <div>
-          Own share percent:{' '}
-          {Math.round((100 * totalNet.dollar()) / totalGross.dollar())}%
-        </div>
+        <div>Own share percent: {total.ownSharePercent()}%</div>
         <Percentiles
           label="Monthly percentiles (gross)"
           timeseries={grossPerMonth}

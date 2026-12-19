@@ -4,17 +4,11 @@ import {ExchangedIntervalTransactions} from '@/lib/ExchangedTransactions';
 import {isExpense} from '@/lib/model/transaction/Transaction';
 
 export function PeriodSummary({input}: {input: ExchangedIntervalTransactions}) {
-  let expense = AmountWithCurrency.zero(input.currency());
-  for (const {ownShare} of input.expenses()) {
-    expense = expense.add(ownShare);
-  }
-  let income = AmountWithCurrency.zero(input.currency());
-  for (const {ownShare} of input.income()) {
-    income = income.add(ownShare);
-  }
-  const expenseIncomeRatio = income.isZero()
+  const expense = input.totalExpenses().ownShare;
+  const income = input.totalIncome().ownShare;
+  const expenseIncomePercent = income.isZero()
     ? Infinity
-    : expense.dollar() / income.dollar();
+    : AmountWithCurrency.percentage({part: expense, total: income});
   let trips = AmountWithCurrency.zero(input.currency());
   for (const {t, ownShare} of input.expenses()) {
     if (!isExpense(t) || !t.tripId) {
@@ -27,7 +21,7 @@ export function PeriodSummary({input}: {input: ExchangedIntervalTransactions}) {
       <li>Spent: {expense.round().format()}</li>
       <li>Received: {income.round().format()}</li>
       <li>Delta: {income.subtract(expense).round().format()}</li>
-      <li>Spent/received: {Math.round(expenseIncomeRatio * 100)}%</li>
+      <li>Spent/received: {Math.round(expenseIncomePercent)}%</li>
       <li>Trips: {trips.round().format()}</li>
     </ul>
   );

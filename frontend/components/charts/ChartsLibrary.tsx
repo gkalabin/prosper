@@ -34,7 +34,7 @@ export type HorizontalBarNumbersProps = {
 export type SparklineProps = {
   title: string;
   currency: Currency;
-  data: Array<{timestamp: number; amount: Amount}>;
+  data: Array<{timestamp: number; amount: Amount; label?: string}>;
 };
 
 export type StackedBarProps = {

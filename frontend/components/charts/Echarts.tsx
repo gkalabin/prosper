@@ -12,6 +12,7 @@ import {Echart} from '@/components/charts/Echart';
 import {Amount} from '@/lib/Amount';
 import {Currency, formatCurrency} from '@/lib/model/Currency';
 import {formatInterval, sliceInterval} from '@/lib/util/time';
+import {cn} from '@/lib/utils';
 import {type EChartsOption} from 'echarts';
 import {type TooltipComponentOption} from 'echarts/components';
 import {CallbackDataParams} from 'echarts/types/dist/shared';
@@ -95,28 +96,57 @@ function isTimeseriesNumberProps(
   return !(props as TimeseriesMoneyProps).currency;
 }
 
-// The theme's `--foreground` colour; ECharts cannot resolve CSS variables.
+// Theme colours (--foreground, --muted-foreground); ECharts cannot resolve CSS variables.
 const SPARKLINE_COLOR = '#1b1a17';
+const SPARKLINE_AXIS_LABEL_COLOR = '#9a9488';
 const SPARKLINE_FILL_OPACITY = 0.13;
 
 function Sparkline({title, currency, data}: SparklineProps) {
   const values = data.map(d => d.amount.round().dollar());
+  const hasLabels = data.some(d => d.label !== undefined);
   return (
     <div data-chart-title={title} data-chart-values={JSON.stringify(values)}>
       <Echart
-        className="h-[132px] w-full"
+        className={cn('w-full', hasLabels ? 'h-44' : 'h-32')}
         option={{
-          grid: {left: 0, right: 0, top: 8, bottom: 0},
+          grid: hasLabels
+            ? {
+                left: 2,
+                right: 4,
+                top: 8,
+                bottom: 0,
+                outerBoundsMode: 'same',
+                outerBoundsContain: 'axisLabel',
+              }
+            : {left: 0, right: 0, top: 8, bottom: 0},
           xAxis: {
             type: 'category',
-            show: false,
+            show: hasLabels,
             boundaryGap: false,
-            data: data.map(d => d.timestamp),
+            data: hasLabels
+              ? data.map(
+                  d =>
+                    `${d.label ?? ''}\n${formatCompactCurrency(currency, d.amount.round())}`
+                )
+              : data.map(d => d.timestamp),
+            axisLine: {show: false},
+            axisTick: {show: false},
+            axisLabel: {
+              hideOverlap: true,
+              showMinLabel: true,
+              showMaxLabel: true,
+              alignMinLabel: 'left',
+              alignMaxLabel: 'right',
+              color: SPARKLINE_AXIS_LABEL_COLOR,
+              fontSize: 12,
+              lineHeight: 16,
+              margin: 8,
+            },
           },
           yAxis: {type: 'value', show: false, scale: true},
           tooltip: {
             trigger: 'axis',
-            formatter: sparklineTooltipFormatter(currency),
+            formatter: sparklineTooltipFormatter(currency, data),
           },
           color: [SPARKLINE_COLOR],
           series: [
@@ -144,14 +174,27 @@ function Sparkline({title, currency, data}: SparklineProps) {
   );
 }
 
-function sparklineTooltipFormatter(c: Currency): TooltipFormatterCallback {
+function sparklineTooltipFormatter(
+  c: Currency,
+  data: SparklineProps['data']
+): TooltipFormatterCallback {
   return (params: ToolTipFormatterParams) => {
     const first = Array.isArray(params) ? params[0] : params;
     if (!first) {
       return '';
     }
-    return mustFormatCurrency(c, first.value);
+    const formatted = mustFormatCurrency(c, first.value);
+    const label = data[first.dataIndex]?.label;
+    return label ? `${label} · ${formatted}` : formatted;
   };
+}
+
+// Formats an amount compactly for tight axis labels (e.g. £25.3k, £5.6k, £998).
+function formatCompactCurrency(currency: Currency, amount: Amount): string {
+  return formatCurrency(currency, amount, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
 }
 
 function isHorizontalBarMoneyProps(

@@ -17,6 +17,32 @@ export type TransactionWithAmount = {
   a: AmountWithCurrency;
 };
 
+export class ExchangedTotals {
+  constructor(
+    public readonly allParties: AmountWithCurrency,
+    public readonly ownShare: AmountWithCurrency
+  ) {}
+
+  subtract(other: ExchangedTotals): ExchangedTotals {
+    return new ExchangedTotals(
+      this.allParties.subtract(other.allParties),
+      this.ownShare.subtract(other.ownShare)
+    );
+  }
+
+  ownSharePercent(): number {
+    if (this.allParties.isZero()) {
+      return 0;
+    }
+    return Math.round(
+      AmountWithCurrency.percentage({
+        part: this.ownShare,
+        total: this.allParties,
+      })
+    );
+  }
+}
+
 export type ExchangedTransaction = {
   t: Transaction;
   ownShare: AmountWithCurrency;
@@ -87,6 +113,26 @@ export class ExchangedTransactions {
 
   transactions(): ExchangedTransaction[] {
     return [...this._exchanged];
+  }
+
+  totalExpenses(): ExchangedTotals {
+    return this.sum(this.expenses());
+  }
+
+  totalIncome(): ExchangedTotals {
+    return this.sum(this.income());
+  }
+
+  private sum(
+    entries: (ExchangedExpense | ExchangedIncome)[]
+  ): ExchangedTotals {
+    let allParties = AmountWithCurrency.zero(this.currency());
+    let ownShare = AmountWithCurrency.zero(this.currency());
+    for (const entry of entries) {
+      allParties = allParties.add(entry.allParties);
+      ownShare = ownShare.add(entry.ownShare);
+    }
+    return new ExchangedTotals(allParties, ownShare);
   }
 }
 

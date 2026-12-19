@@ -1,163 +1,78 @@
 'use client';
-import {AppDataContextProviders} from '@/lib/context/AppDataContextProviders';
+import {CurrencyExchangeFailed} from '@/app/(authenticated)/stats/CurrencyExchangeFailed';
+import {useExchangedTransactions} from '@/app/(authenticated)/stats/modelHelpers';
+import {TripYearSection} from '@/app/(authenticated)/trips/TripSections';
+import {YearlyTrend} from '@/app/(authenticated)/trips/YearlyTrend';
 import {
   isFullyConfigured,
   NotConfiguredYet,
 } from '@/components/NotConfiguredYet';
-import {TextButton} from '@/components/ui/text-button';
-import {AmountWithCurrency} from '@/lib/AmountWithCurrency';
-import {StockAndCurrencyExchange} from '@/lib/ClientSideModel';
+import {Button} from '@/components/ui/button';
+import {Card, CardContent} from '@/components/ui/card';
+import {AppDataContextProviders} from '@/lib/context/AppDataContextProviders';
 import {useCoreDataContext} from '@/lib/context/CoreDataContext';
-import {useDisplayCurrency} from '@/lib/context/DisplaySettingsContext';
-import {useMarketDataContext} from '@/lib/context/MarketDataContext';
 import {useTransactionDataContext} from '@/lib/context/TransactionDataContext';
 import {AppData} from '@/lib/model/AppDataModel';
-import {BankAccount} from '@/lib/model/BankAccount';
-import {Currency} from '@/lib/model/Currency';
-import {Stock} from '@/lib/model/Stock';
-import {amountAllParties} from '@/lib/model/transaction/amounts';
-import {Income} from '@/lib/model/transaction/Income';
-import {
-  Expense,
-  isExpense,
-  isIncome,
-  Transaction,
-} from '@/lib/model/transaction/Transaction';
-import {Trip} from '@/lib/model/Trip';
-import {cn} from '@/lib/utils';
+import {Trip, tripDates} from '@/lib/model/Trip';
+import {hasTrip} from '@/lib/model/transaction/Transaction';
+import {DefaultMap} from '@/lib/util/DefaultMap';
+import {PaperAirplaneIcon} from '@heroicons/react/24/outline';
+import {getYear} from 'date-fns';
 import Link from 'next/link';
 
-function tripTotalSpend(
-  tripId: number,
-  allTransactions: Transaction[],
-  displayCurrency: Currency,
-  bankAccounts: BankAccount[],
-  stocks: Stock[],
-  exchange: StockAndCurrencyExchange
-): AmountWithCurrency | undefined {
-  let total = AmountWithCurrency.zero(displayCurrency);
-  for (const t of allTransactions) {
-    if (!isExpense(t) && !isIncome(t)) {
+function NonEmptyPageContent() {
+  const {trips} = useCoreDataContext();
+  const {transactions} = useTransactionDataContext();
+  const tripTransactions = transactions.filter(hasTrip);
+  const {failed} = useExchangedTransactions(tripTransactions);
+
+  const tripsByYear = new DefaultMap<number, Trip[]>(() => []);
+  for (const trip of trips) {
+    const dates = tripDates(trip, tripTransactions);
+    if (!dates) {
       continue;
     }
-    if (t.tripId != tripId) {
-      continue;
-    }
-    const amount = amountAllParties(
-      t,
-      displayCurrency,
-      bankAccounts,
-      stocks,
-      exchange
-    );
-    if (!amount) {
-      return undefined;
-    }
-    if (isExpense(t)) {
-      total = total.add(amount);
-    } else if (isIncome(t)) {
-      total = total.subtract(amount);
-    } else {
-      throw new Error(`Unknown transaction kind: ${t}`);
-    }
+    tripsByYear.getOrCreate(getYear(dates.startEpoch)).push(trip);
   }
-  return total;
-}
 
-function TripTotal({trip}: {trip: Trip}) {
-  const {bankAccounts, stocks} = useCoreDataContext();
-  const {transactions} = useTransactionDataContext();
-  const {exchange} = useMarketDataContext();
-  const displayCurrency = useDisplayCurrency();
-  const total = tripTotalSpend(
-    trip.id,
-    transactions,
-    displayCurrency,
-    bankAccounts,
-    stocks,
-    exchange
-  );
-  if (!total) {
-    return <span className="text-sm">Cannot calculate total money spend</span>;
+  if (tripsByYear.size === 0) {
+    return <EmptyTripsState />;
   }
-  return <>{total.format()}</>;
-}
 
-function NonEmptyTripsList() {
-  const {trips, bankAccounts, stocks} = useCoreDataContext();
-  const {transactions} = useTransactionDataContext();
-  const {exchange} = useMarketDataContext();
-  const displayCurrency = useDisplayCurrency();
-  const travelTransactions = transactions
-    .filter((tx): tx is Expense | Income => isExpense(tx) || isIncome(tx))
-    .filter(tx => tx.tripId);
-  const tripEpoch = (trip: Trip): number => {
-    const txs = travelTransactions
-      .filter(x => x.tripId == trip.id)
-      .sort((a, b) => b.timestampEpoch - a.timestampEpoch);
-    if (!txs.length) {
-      return new Date().getTime();
-    }
-    return txs[0].timestampEpoch;
-  };
-  const totalByTrip = new Map<number, AmountWithCurrency | undefined>(
-    trips.map(t => [
-      t.id,
-      tripTotalSpend(
-        t.id,
-        transactions,
-        displayCurrency,
-        bankAccounts,
-        stocks,
-        exchange
-      ),
-    ])
+  const sorted = [...tripsByYear.entries()].sort(
+    ([yearA], [yearB]) => yearB - yearA
   );
-  const totals = [...totalByTrip.values()]
-    .map(x => x?.dollar() ?? 0)
-    .sort((a, b) => a - b);
-  const [p25, p50, p75] = [
-    totals.length / 4,
-    totals.length / 2,
-    (3 * totals.length) / 4,
-  ].map(i => totals[Math.round(i)]);
-  const p25Trips = [...totalByTrip.entries()]
-    .filter(([_, total]) => total && total.dollar() < p25)
-    .map(([id]) => id);
-  const p50Trips = [...totalByTrip.entries()]
-    .filter(
-      ([_, total]) => total && p25 <= total.dollar() && total.dollar() < p50
-    )
-    .map(([id]) => id);
-  const p75Trips = [...totalByTrip.entries()]
-    .filter(
-      ([_, total]) => total && p50 <= total.dollar() && total.dollar() < p75
-    )
-    .map(([id]) => id);
-  const p100Trips = [...totalByTrip.entries()]
-    .filter(([_, total]) => total && p75 <= total.dollar())
-    .map(([id]) => id);
-  const tripsByTs = [...trips].sort((t1, t2) => tripEpoch(t2) - tripEpoch(t1));
+
   return (
-    <>
-      {tripsByTs.map(t => (
-        <div
-          key={t.id}
-          className={cn({
-            'text-xl leading-7': p100Trips.includes(t.id),
-            'text-lg leading-7': p75Trips.includes(t.id),
-            'text-base leading-7': p50Trips.includes(t.id),
-            'text-sm leading-7': p25Trips.includes(t.id),
-          })}
-        >
-          <TextButton asChild>
-            <Link href={`/trips/${t.name}`}>
-              {t.name} <TripTotal trip={t} />
-            </Link>
-          </TextButton>
-        </div>
+    <div className="space-y-8">
+      <CurrencyExchangeFailed failedTransactions={failed} />
+      <YearlyTrend tripsByYear={tripsByYear} />
+      {sorted.map(([year, yearTrips]) => (
+        <TripYearSection key={year} year={year} trips={yearTrips} />
       ))}
-    </>
+    </div>
+  );
+}
+
+function EmptyTripsState() {
+  return (
+    <Card className="mx-auto my-12 max-w-md rounded-2xl">
+      <CardContent className="flex flex-col items-center px-6 py-10 text-center">
+        <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-muted-foreground">
+          <PaperAirplaneIcon className="h-6 w-6" />
+        </span>
+        <h1 className="text-lg font-semibold tracking-tight text-foreground">
+          No trips yet
+        </h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Tag any expense with a trip name to start building your travel
+          timeline.
+        </p>
+        <Button asChild className="mt-5">
+          <Link href="/new">Add an expense</Link>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -167,7 +82,7 @@ export function TripsList({dbData}: {dbData: AppData}) {
   }
   return (
     <AppDataContextProviders dbData={dbData}>
-      <NonEmptyTripsList />
+      <NonEmptyPageContent />
     </AppDataContextProviders>
   );
 }
