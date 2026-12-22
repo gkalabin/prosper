@@ -66,9 +66,10 @@ gocardless_secret_key: ''
 # === Dynamic DNS (Cloudflare) =============================================
 # Only for dynamic-IP hosts (home internet). Leave the block out on a static
 # IP. ddclient keeps the A record pointed at the current WAN IP.
-# Cloudflare account email and a Global API Key (My Profile → API Tokens).
-# ddclient_login: 'you@example.com'
-# ddclient_password: ''
+# Create a scoped Cloudflare API Token (My Profile → API Tokens → Create
+# Token → "Edit zone DNS" template, Zone Resources: Include → Specific zone
+# → your domain).
+# ddclient_token: ''
 # Zone (root domain) and the record (subdomain) to keep current.
 # ddclient_zone: 'example.com'
 # ddclient_hostname: 'prspr.example.com'

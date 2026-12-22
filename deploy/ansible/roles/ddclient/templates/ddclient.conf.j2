@@ -2,7 +2,8 @@ syslog=yes
 protocol=cloudflare
 use=web, web=ipify-ipv4
 ssl=yes
-login={{ ddclient_login }}
-password='{{ ddclient_password }}'
+# Scoped Cloudflare API token auth.
+login=token
+password='{{ ddclient_token }}'
 zone={{ ddclient_zone }}
 {{ ddclient_hostname }}
