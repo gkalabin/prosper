@@ -4,6 +4,7 @@ import {withAuth} from '@/lib/grpc/auth';
 import {
   DisplaySettings,
   GetCoreDataResponse,
+  GetRecordedOpenBankingTransactionsResponse,
   GetTransactionsResponse,
 } from '@/lib/grpc/gen/prosper/v1/ledger';
 import {
@@ -25,6 +26,15 @@ export async function fetchTransactionData(
   auth: AuthContext
 ): Promise<GetTransactionsResponse> {
   const {response} = await ledgerClient.getTransactions(withAuth({}, auth));
+  return response;
+}
+
+export async function fetchRecordedOpenBankingTransactions(
+  auth: AuthContext
+): Promise<GetRecordedOpenBankingTransactionsResponse> {
+  const {response} = await ledgerClient.getRecordedOpenBankingTransactions(
+    withAuth({}, auth)
+  );
   return response;
 }
 

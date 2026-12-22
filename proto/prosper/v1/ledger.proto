@@ -44,6 +44,12 @@ service LedgerService {
   // drafts to full visibility.
   rpc UnignoreDraftOrigins(UnignoreDraftOriginsRequest)
       returns (UnignoreDraftOriginsResponse);
+
+  // GetRecordedOpenBankingTransactions returns the open banking transactions
+  // that were used to record Prosper transactions.
+  rpc GetRecordedOpenBankingTransactions(
+      GetRecordedOpenBankingTransactionsRequest)
+      returns (GetRecordedOpenBankingTransactionsResponse);
 }
 
 // AuthService is the single source of truth for user accounts and
@@ -264,6 +270,8 @@ message Transaction {
   repeated int32 tag_ids = 12;
   repeated EntryLine lines = 13;
   repeated SplitContext splits = 14;
+  // When this transaction version was recorded.
+  google.protobuf.Timestamp created_at = 15;
 }
 
 message GetTransactionsRequest { string session_id = 1; }
@@ -272,6 +280,20 @@ message GetTransactionsResponse {
   repeated Transaction transactions = 1;
   repeated TransactionLink links = 2;
   repeated LedgerAccount ledger_accounts = 4;
+}
+
+message GetRecordedOpenBankingTransactionsRequest { string session_id = 1; }
+
+message GetRecordedOpenBankingTransactionsResponse {
+  repeated OpenBankingTransaction transactions = 1;
+}
+
+message OpenBankingTransaction {
+  int32 transaction_id = 1;
+  string external_id = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  string description = 4;
+  int64 signed_amount_nanos = 5;
 }
 
 // ListAvailableCurrenciesRequest asks for the seed list of currencies

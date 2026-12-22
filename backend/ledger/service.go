@@ -226,6 +226,55 @@ func (s *Service) GetTransactions(ctx context.Context, _ *prosperv1.GetTransacti
 	return resp, nil
 }
 
+// GetRecordedOpenBankingTransactions returns the open banking transactions
+// that were used to record Prosper transactions.
+func (s *Service) GetRecordedOpenBankingTransactions(ctx context.Context, _ *prosperv1.GetRecordedOpenBankingTransactionsRequest) (*prosperv1.GetRecordedOpenBankingTransactionsResponse, error) {
+	userID := auth.MustUserIDFromContext(ctx)
+
+	var origins []model.TransactionOrigin
+	err := s.db.SelectForUser(ctx, &origins, userID,
+		`SELECT * FROM TransactionOrigin
+		  WHERE userId = :userId
+		    AND originKind = :originKind`,
+		map[string]any{"originKind": string(model.OriginOpenBanking)})
+	if err != nil {
+		return nil, err
+	}
+	if len(origins) == 0 {
+		return &prosperv1.GetRecordedOpenBankingTransactionsResponse{}, nil
+	}
+
+	var openBankingTransactions []model.OpenBankingTransaction
+	// Open banking sometimes updates a transaction while reusing its external ID.
+	// Order by id ASC so the latest revision wins when indexing by external ID.
+	err = s.db.SelectForUser(ctx, &openBankingTransactions, userID,
+		`SELECT * FROM OpenBankingTransaction
+		  WHERE userId = :userId
+		  ORDER BY id ASC`)
+	if err != nil {
+		return nil, err
+	}
+
+	openBankingByExternalID := make(map[string]*model.OpenBankingTransaction, len(openBankingTransactions))
+	for i := range openBankingTransactions {
+		tx := &openBankingTransactions[i]
+		openBankingByExternalID[tx.ExternalTransactionID] = tx
+	}
+
+	resp := &prosperv1.GetRecordedOpenBankingTransactionsResponse{
+		Transactions: make([]*prosperv1.OpenBankingTransaction, 0, len(origins)),
+	}
+	for _, origin := range origins {
+		openBankingTx, ok := openBankingByExternalID[origin.Key]
+		if !ok {
+			log.Printf("[DATA INTEGRITY WARNING] ledger: open banking transaction %q missing for transaction %d", origin.Key, origin.InternalTransactionID)
+			continue
+		}
+		resp.Transactions = append(resp.Transactions, openBankingTransactionToProto(origin.InternalTransactionID, openBankingTx))
+	}
+	return resp, nil
+}
+
 func (s *Service) attachEntryLines(ctx context.Context, userID int32, byID map[int32]*prosperv1.Transaction) error {
 	var lines []model.EntryLine
 	if err := s.db.SelectForUser(ctx, &lines, userID,

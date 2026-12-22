@@ -19,17 +19,18 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	LedgerService_GetCoreData_FullMethodName             = "/prosper.v1.LedgerService/GetCoreData"
-	LedgerService_GetTransactions_FullMethodName         = "/prosper.v1.LedgerService/GetTransactions"
-	LedgerService_ListAvailableCurrencies_FullMethodName = "/prosper.v1.LedgerService/ListAvailableCurrencies"
-	LedgerService_WriteTransactionForm_FullMethodName    = "/prosper.v1.LedgerService/WriteTransactionForm"
-	LedgerService_UpsertBankAccount_FullMethodName       = "/prosper.v1.LedgerService/UpsertBankAccount"
-	LedgerService_UpsertBank_FullMethodName              = "/prosper.v1.LedgerService/UpsertBank"
-	LedgerService_UpsertCategory_FullMethodName          = "/prosper.v1.LedgerService/UpsertCategory"
-	LedgerService_UpdateDisplaySettings_FullMethodName   = "/prosper.v1.LedgerService/UpdateDisplaySettings"
-	LedgerService_Suggest_FullMethodName                 = "/prosper.v1.LedgerService/Suggest"
-	LedgerService_IgnoreDraftOrigins_FullMethodName      = "/prosper.v1.LedgerService/IgnoreDraftOrigins"
-	LedgerService_UnignoreDraftOrigins_FullMethodName    = "/prosper.v1.LedgerService/UnignoreDraftOrigins"
+	LedgerService_GetCoreData_FullMethodName                        = "/prosper.v1.LedgerService/GetCoreData"
+	LedgerService_GetTransactions_FullMethodName                    = "/prosper.v1.LedgerService/GetTransactions"
+	LedgerService_ListAvailableCurrencies_FullMethodName            = "/prosper.v1.LedgerService/ListAvailableCurrencies"
+	LedgerService_WriteTransactionForm_FullMethodName               = "/prosper.v1.LedgerService/WriteTransactionForm"
+	LedgerService_UpsertBankAccount_FullMethodName                  = "/prosper.v1.LedgerService/UpsertBankAccount"
+	LedgerService_UpsertBank_FullMethodName                         = "/prosper.v1.LedgerService/UpsertBank"
+	LedgerService_UpsertCategory_FullMethodName                     = "/prosper.v1.LedgerService/UpsertCategory"
+	LedgerService_UpdateDisplaySettings_FullMethodName              = "/prosper.v1.LedgerService/UpdateDisplaySettings"
+	LedgerService_Suggest_FullMethodName                            = "/prosper.v1.LedgerService/Suggest"
+	LedgerService_IgnoreDraftOrigins_FullMethodName                 = "/prosper.v1.LedgerService/IgnoreDraftOrigins"
+	LedgerService_UnignoreDraftOrigins_FullMethodName               = "/prosper.v1.LedgerService/UnignoreDraftOrigins"
+	LedgerService_GetRecordedOpenBankingTransactions_FullMethodName = "/prosper.v1.LedgerService/GetRecordedOpenBankingTransactions"
 )
 
 // LedgerServiceClient is the client API for LedgerService service.
@@ -58,6 +59,9 @@ type LedgerServiceClient interface {
 	// UnignoreDraftOrigins reverses a previous ignore, restoring the
 	// drafts to full visibility.
 	UnignoreDraftOrigins(ctx context.Context, in *UnignoreDraftOriginsRequest, opts ...grpc.CallOption) (*UnignoreDraftOriginsResponse, error)
+	// GetRecordedOpenBankingTransactions returns the open banking transactions
+	// that were used to record Prosper transactions.
+	GetRecordedOpenBankingTransactions(ctx context.Context, in *GetRecordedOpenBankingTransactionsRequest, opts ...grpc.CallOption) (*GetRecordedOpenBankingTransactionsResponse, error)
 }
 
 type ledgerServiceClient struct {
@@ -178,6 +182,16 @@ func (c *ledgerServiceClient) UnignoreDraftOrigins(ctx context.Context, in *Unig
 	return out, nil
 }
 
+func (c *ledgerServiceClient) GetRecordedOpenBankingTransactions(ctx context.Context, in *GetRecordedOpenBankingTransactionsRequest, opts ...grpc.CallOption) (*GetRecordedOpenBankingTransactionsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetRecordedOpenBankingTransactionsResponse)
+	err := c.cc.Invoke(ctx, LedgerService_GetRecordedOpenBankingTransactions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // LedgerServiceServer is the server API for LedgerService service.
 // All implementations must embed UnimplementedLedgerServiceServer
 // for forward compatibility.
@@ -204,6 +218,9 @@ type LedgerServiceServer interface {
 	// UnignoreDraftOrigins reverses a previous ignore, restoring the
 	// drafts to full visibility.
 	UnignoreDraftOrigins(context.Context, *UnignoreDraftOriginsRequest) (*UnignoreDraftOriginsResponse, error)
+	// GetRecordedOpenBankingTransactions returns the open banking transactions
+	// that were used to record Prosper transactions.
+	GetRecordedOpenBankingTransactions(context.Context, *GetRecordedOpenBankingTransactionsRequest) (*GetRecordedOpenBankingTransactionsResponse, error)
 	mustEmbedUnimplementedLedgerServiceServer()
 }
 
@@ -246,6 +263,9 @@ func (UnimplementedLedgerServiceServer) IgnoreDraftOrigins(context.Context, *Ign
 }
 func (UnimplementedLedgerServiceServer) UnignoreDraftOrigins(context.Context, *UnignoreDraftOriginsRequest) (*UnignoreDraftOriginsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UnignoreDraftOrigins not implemented")
+}
+func (UnimplementedLedgerServiceServer) GetRecordedOpenBankingTransactions(context.Context, *GetRecordedOpenBankingTransactionsRequest) (*GetRecordedOpenBankingTransactionsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetRecordedOpenBankingTransactions not implemented")
 }
 func (UnimplementedLedgerServiceServer) mustEmbedUnimplementedLedgerServiceServer() {}
 func (UnimplementedLedgerServiceServer) testEmbeddedByValue()                       {}
@@ -466,6 +486,24 @@ func _LedgerService_UnignoreDraftOrigins_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _LedgerService_GetRecordedOpenBankingTransactions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetRecordedOpenBankingTransactionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LedgerServiceServer).GetRecordedOpenBankingTransactions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LedgerService_GetRecordedOpenBankingTransactions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LedgerServiceServer).GetRecordedOpenBankingTransactions(ctx, req.(*GetRecordedOpenBankingTransactionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // LedgerService_ServiceDesc is the grpc.ServiceDesc for LedgerService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -516,6 +554,10 @@ var LedgerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UnignoreDraftOrigins",
 			Handler:    _LedgerService_UnignoreDraftOrigins_Handler,
+		},
+		{
+			MethodName: "GetRecordedOpenBankingTransactions",
+			Handler:    _LedgerService_GetRecordedOpenBankingTransactions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

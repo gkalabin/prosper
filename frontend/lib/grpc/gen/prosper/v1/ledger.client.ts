@@ -17,6 +17,8 @@ import type { ValidateSessionRequest } from "./ledger";
 import type { RpcTransport } from "@protobuf-ts/runtime-rpc";
 import type { ServiceInfo } from "@protobuf-ts/runtime-rpc";
 import { LedgerService } from "./ledger";
+import type { GetRecordedOpenBankingTransactionsResponse } from "./ledger";
+import type { GetRecordedOpenBankingTransactionsRequest } from "./ledger";
 import type { UnignoreDraftOriginsResponse } from "./ledger";
 import type { UnignoreDraftOriginsRequest } from "./ledger";
 import type { IgnoreDraftOriginsResponse } from "./ledger";
@@ -105,6 +107,13 @@ export interface ILedgerServiceClient {
      * @generated from protobuf rpc: UnignoreDraftOrigins
      */
     unignoreDraftOrigins(input: UnignoreDraftOriginsRequest, options?: RpcOptions): UnaryCall<UnignoreDraftOriginsRequest, UnignoreDraftOriginsResponse>;
+    /**
+     * GetRecordedOpenBankingTransactions returns the open banking transactions
+     * that were used to record Prosper transactions.
+     *
+     * @generated from protobuf rpc: GetRecordedOpenBankingTransactions
+     */
+    getRecordedOpenBankingTransactions(input: GetRecordedOpenBankingTransactionsRequest, options?: RpcOptions): UnaryCall<GetRecordedOpenBankingTransactionsRequest, GetRecordedOpenBankingTransactionsResponse>;
 }
 /**
  * LedgerService serves the core application data that the frontend needs
@@ -206,6 +215,16 @@ export class LedgerServiceClient implements ILedgerServiceClient, ServiceInfo {
     unignoreDraftOrigins(input: UnignoreDraftOriginsRequest, options?: RpcOptions): UnaryCall<UnignoreDraftOriginsRequest, UnignoreDraftOriginsResponse> {
         const method = this.methods[10], opt = this._transport.mergeOptions(options);
         return stackIntercept<UnignoreDraftOriginsRequest, UnignoreDraftOriginsResponse>("unary", this._transport, method, opt, input);
+    }
+    /**
+     * GetRecordedOpenBankingTransactions returns the open banking transactions
+     * that were used to record Prosper transactions.
+     *
+     * @generated from protobuf rpc: GetRecordedOpenBankingTransactions
+     */
+    getRecordedOpenBankingTransactions(input: GetRecordedOpenBankingTransactionsRequest, options?: RpcOptions): UnaryCall<GetRecordedOpenBankingTransactionsRequest, GetRecordedOpenBankingTransactionsResponse> {
+        const method = this.methods[11], opt = this._transport.mergeOptions(options);
+        return stackIntercept<GetRecordedOpenBankingTransactionsRequest, GetRecordedOpenBankingTransactionsResponse>("unary", this._transport, method, opt, input);
     }
 }
 /**

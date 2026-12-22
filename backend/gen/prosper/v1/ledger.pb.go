@@ -1925,19 +1925,21 @@ type Transaction struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	// Per-user incrementing ID, stable across edits.
-	Iid           int32                  `protobuf:"varint,2,opt,name=iid,proto3" json:"iid,omitempty"`
-	Timestamp     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
-	Note          string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
-	Type          TransactionType        `protobuf:"varint,5,opt,name=type,proto3,enum=prosper.v1.TransactionType" json:"type,omitempty"`
-	Vendor        *string                `protobuf:"bytes,6,opt,name=vendor,proto3,oneof" json:"vendor,omitempty"`
-	Payer         *string                `protobuf:"bytes,7,opt,name=payer,proto3,oneof" json:"payer,omitempty"`
-	CategoryId    *int32                 `protobuf:"varint,8,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
-	TripId        *int32                 `protobuf:"varint,9,opt,name=trip_id,json=tripId,proto3,oneof" json:"trip_id,omitempty"`
-	SupersedesId  *int32                 `protobuf:"varint,10,opt,name=supersedes_id,json=supersedesId,proto3,oneof" json:"supersedes_id,omitempty"`
-	IsVoid        bool                   `protobuf:"varint,11,opt,name=is_void,json=isVoid,proto3" json:"is_void,omitempty"`
-	TagIds        []int32                `protobuf:"varint,12,rep,packed,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
-	Lines         []*EntryLine           `protobuf:"bytes,13,rep,name=lines,proto3" json:"lines,omitempty"`
-	Splits        []*SplitContext        `protobuf:"bytes,14,rep,name=splits,proto3" json:"splits,omitempty"`
+	Iid          int32                  `protobuf:"varint,2,opt,name=iid,proto3" json:"iid,omitempty"`
+	Timestamp    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	Note         string                 `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	Type         TransactionType        `protobuf:"varint,5,opt,name=type,proto3,enum=prosper.v1.TransactionType" json:"type,omitempty"`
+	Vendor       *string                `protobuf:"bytes,6,opt,name=vendor,proto3,oneof" json:"vendor,omitempty"`
+	Payer        *string                `protobuf:"bytes,7,opt,name=payer,proto3,oneof" json:"payer,omitempty"`
+	CategoryId   *int32                 `protobuf:"varint,8,opt,name=category_id,json=categoryId,proto3,oneof" json:"category_id,omitempty"`
+	TripId       *int32                 `protobuf:"varint,9,opt,name=trip_id,json=tripId,proto3,oneof" json:"trip_id,omitempty"`
+	SupersedesId *int32                 `protobuf:"varint,10,opt,name=supersedes_id,json=supersedesId,proto3,oneof" json:"supersedes_id,omitempty"`
+	IsVoid       bool                   `protobuf:"varint,11,opt,name=is_void,json=isVoid,proto3" json:"is_void,omitempty"`
+	TagIds       []int32                `protobuf:"varint,12,rep,packed,name=tag_ids,json=tagIds,proto3" json:"tag_ids,omitempty"`
+	Lines        []*EntryLine           `protobuf:"bytes,13,rep,name=lines,proto3" json:"lines,omitempty"`
+	Splits       []*SplitContext        `protobuf:"bytes,14,rep,name=splits,proto3" json:"splits,omitempty"`
+	// When this transaction version was recorded.
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2070,6 +2072,13 @@ func (x *Transaction) GetSplits() []*SplitContext {
 	return nil
 }
 
+func (x *Transaction) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 type GetTransactionsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
@@ -2174,6 +2183,170 @@ func (x *GetTransactionsResponse) GetLedgerAccounts() []*LedgerAccount {
 	return nil
 }
 
+type GetRecordedOpenBankingTransactionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetRecordedOpenBankingTransactionsRequest) Reset() {
+	*x = GetRecordedOpenBankingTransactionsRequest{}
+	mi := &file_prosper_v1_ledger_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRecordedOpenBankingTransactionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRecordedOpenBankingTransactionsRequest) ProtoMessage() {}
+
+func (x *GetRecordedOpenBankingTransactionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_prosper_v1_ledger_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetRecordedOpenBankingTransactionsRequest.ProtoReflect.Descriptor instead.
+func (*GetRecordedOpenBankingTransactionsRequest) Descriptor() ([]byte, []int) {
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *GetRecordedOpenBankingTransactionsRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+type GetRecordedOpenBankingTransactionsResponse struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Transactions  []*OpenBankingTransaction `protobuf:"bytes,1,rep,name=transactions,proto3" json:"transactions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetRecordedOpenBankingTransactionsResponse) Reset() {
+	*x = GetRecordedOpenBankingTransactionsResponse{}
+	mi := &file_prosper_v1_ledger_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetRecordedOpenBankingTransactionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetRecordedOpenBankingTransactionsResponse) ProtoMessage() {}
+
+func (x *GetRecordedOpenBankingTransactionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_prosper_v1_ledger_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetRecordedOpenBankingTransactionsResponse.ProtoReflect.Descriptor instead.
+func (*GetRecordedOpenBankingTransactionsResponse) Descriptor() ([]byte, []int) {
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *GetRecordedOpenBankingTransactionsResponse) GetTransactions() []*OpenBankingTransaction {
+	if x != nil {
+		return x.Transactions
+	}
+	return nil
+}
+
+type OpenBankingTransaction struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	TransactionId     int32                  `protobuf:"varint,1,opt,name=transaction_id,json=transactionId,proto3" json:"transaction_id,omitempty"`
+	ExternalId        string                 `protobuf:"bytes,2,opt,name=external_id,json=externalId,proto3" json:"external_id,omitempty"`
+	Timestamp         *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	Description       string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	SignedAmountNanos int64                  `protobuf:"varint,5,opt,name=signed_amount_nanos,json=signedAmountNanos,proto3" json:"signed_amount_nanos,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *OpenBankingTransaction) Reset() {
+	*x = OpenBankingTransaction{}
+	mi := &file_prosper_v1_ledger_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OpenBankingTransaction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OpenBankingTransaction) ProtoMessage() {}
+
+func (x *OpenBankingTransaction) ProtoReflect() protoreflect.Message {
+	mi := &file_prosper_v1_ledger_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OpenBankingTransaction.ProtoReflect.Descriptor instead.
+func (*OpenBankingTransaction) Descriptor() ([]byte, []int) {
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *OpenBankingTransaction) GetTransactionId() int32 {
+	if x != nil {
+		return x.TransactionId
+	}
+	return 0
+}
+
+func (x *OpenBankingTransaction) GetExternalId() string {
+	if x != nil {
+		return x.ExternalId
+	}
+	return ""
+}
+
+func (x *OpenBankingTransaction) GetTimestamp() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Timestamp
+	}
+	return nil
+}
+
+func (x *OpenBankingTransaction) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *OpenBankingTransaction) GetSignedAmountNanos() int64 {
+	if x != nil {
+		return x.SignedAmountNanos
+	}
+	return 0
+}
+
 // ListAvailableCurrenciesRequest asks for the seed list of currencies
 // offered in the bank-account creation form (USD/EUR/GBP/...).
 type ListAvailableCurrenciesRequest struct {
@@ -2185,7 +2358,7 @@ type ListAvailableCurrenciesRequest struct {
 
 func (x *ListAvailableCurrenciesRequest) Reset() {
 	*x = ListAvailableCurrenciesRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[29]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2197,7 +2370,7 @@ func (x *ListAvailableCurrenciesRequest) String() string {
 func (*ListAvailableCurrenciesRequest) ProtoMessage() {}
 
 func (x *ListAvailableCurrenciesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[29]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2210,7 +2383,7 @@ func (x *ListAvailableCurrenciesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAvailableCurrenciesRequest.ProtoReflect.Descriptor instead.
 func (*ListAvailableCurrenciesRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{29}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListAvailableCurrenciesRequest) GetSessionId() string {
@@ -2229,7 +2402,7 @@ type ListAvailableCurrenciesResponse struct {
 
 func (x *ListAvailableCurrenciesResponse) Reset() {
 	*x = ListAvailableCurrenciesResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[30]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2241,7 +2414,7 @@ func (x *ListAvailableCurrenciesResponse) String() string {
 func (*ListAvailableCurrenciesResponse) ProtoMessage() {}
 
 func (x *ListAvailableCurrenciesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[30]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2254,7 +2427,7 @@ func (x *ListAvailableCurrenciesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAvailableCurrenciesResponse.ProtoReflect.Descriptor instead.
 func (*ListAvailableCurrenciesResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{30}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListAvailableCurrenciesResponse) GetCurrencies() []*CurrencyInfo {
@@ -2274,7 +2447,7 @@ type CurrencyInfo struct {
 
 func (x *CurrencyInfo) Reset() {
 	*x = CurrencyInfo{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[31]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2286,7 +2459,7 @@ func (x *CurrencyInfo) String() string {
 func (*CurrencyInfo) ProtoMessage() {}
 
 func (x *CurrencyInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[31]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2299,7 +2472,7 @@ func (x *CurrencyInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurrencyInfo.ProtoReflect.Descriptor instead.
 func (*CurrencyInfo) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{31}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CurrencyInfo) GetCode() string {
@@ -2326,7 +2499,7 @@ type UpsertBankRequest struct {
 
 func (x *UpsertBankRequest) Reset() {
 	*x = UpsertBankRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[32]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2338,7 +2511,7 @@ func (x *UpsertBankRequest) String() string {
 func (*UpsertBankRequest) ProtoMessage() {}
 
 func (x *UpsertBankRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[32]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2351,7 +2524,7 @@ func (x *UpsertBankRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertBankRequest.ProtoReflect.Descriptor instead.
 func (*UpsertBankRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{32}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *UpsertBankRequest) GetBank() *Bank {
@@ -2377,7 +2550,7 @@ type UpsertBankResponse struct {
 
 func (x *UpsertBankResponse) Reset() {
 	*x = UpsertBankResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[33]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2389,7 +2562,7 @@ func (x *UpsertBankResponse) String() string {
 func (*UpsertBankResponse) ProtoMessage() {}
 
 func (x *UpsertBankResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[33]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2402,7 +2575,7 @@ func (x *UpsertBankResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertBankResponse.ProtoReflect.Descriptor instead.
 func (*UpsertBankResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{33}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *UpsertBankResponse) GetBankId() int32 {
@@ -2428,7 +2601,7 @@ type AccountUnit struct {
 
 func (x *AccountUnit) Reset() {
 	*x = AccountUnit{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[34]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2440,7 +2613,7 @@ func (x *AccountUnit) String() string {
 func (*AccountUnit) ProtoMessage() {}
 
 func (x *AccountUnit) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[34]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2453,7 +2626,7 @@ func (x *AccountUnit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AccountUnit.ProtoReflect.Descriptor instead.
 func (*AccountUnit) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{34}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *AccountUnit) GetUnit() isAccountUnit_Unit {
@@ -2515,7 +2688,7 @@ type UpsertBankAccountRequest struct {
 
 func (x *UpsertBankAccountRequest) Reset() {
 	*x = UpsertBankAccountRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[35]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2527,7 +2700,7 @@ func (x *UpsertBankAccountRequest) String() string {
 func (*UpsertBankAccountRequest) ProtoMessage() {}
 
 func (x *UpsertBankAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[35]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2540,7 +2713,7 @@ func (x *UpsertBankAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertBankAccountRequest.ProtoReflect.Descriptor instead.
 func (*UpsertBankAccountRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{35}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *UpsertBankAccountRequest) GetAccountId() int32 {
@@ -2615,7 +2788,7 @@ type UpsertBankAccountResponse struct {
 
 func (x *UpsertBankAccountResponse) Reset() {
 	*x = UpsertBankAccountResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[36]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2627,7 +2800,7 @@ func (x *UpsertBankAccountResponse) String() string {
 func (*UpsertBankAccountResponse) ProtoMessage() {}
 
 func (x *UpsertBankAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[36]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2640,7 +2813,7 @@ func (x *UpsertBankAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertBankAccountResponse.ProtoReflect.Descriptor instead.
 func (*UpsertBankAccountResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{36}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *UpsertBankAccountResponse) GetAccountId() int32 {
@@ -2660,7 +2833,7 @@ type UpsertCategoryRequest struct {
 
 func (x *UpsertCategoryRequest) Reset() {
 	*x = UpsertCategoryRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[37]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2672,7 +2845,7 @@ func (x *UpsertCategoryRequest) String() string {
 func (*UpsertCategoryRequest) ProtoMessage() {}
 
 func (x *UpsertCategoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[37]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2685,7 +2858,7 @@ func (x *UpsertCategoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertCategoryRequest.ProtoReflect.Descriptor instead.
 func (*UpsertCategoryRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{37}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *UpsertCategoryRequest) GetCategory() *Category {
@@ -2711,7 +2884,7 @@ type UpsertCategoryResponse struct {
 
 func (x *UpsertCategoryResponse) Reset() {
 	*x = UpsertCategoryResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[38]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2723,7 +2896,7 @@ func (x *UpsertCategoryResponse) String() string {
 func (*UpsertCategoryResponse) ProtoMessage() {}
 
 func (x *UpsertCategoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[38]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2736,7 +2909,7 @@ func (x *UpsertCategoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpsertCategoryResponse.ProtoReflect.Descriptor instead.
 func (*UpsertCategoryResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{38}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *UpsertCategoryResponse) GetCategoryId() int32 {
@@ -2756,7 +2929,7 @@ type UpdateDisplaySettingsRequest struct {
 
 func (x *UpdateDisplaySettingsRequest) Reset() {
 	*x = UpdateDisplaySettingsRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[39]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2768,7 +2941,7 @@ func (x *UpdateDisplaySettingsRequest) String() string {
 func (*UpdateDisplaySettingsRequest) ProtoMessage() {}
 
 func (x *UpdateDisplaySettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[39]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2781,7 +2954,7 @@ func (x *UpdateDisplaySettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDisplaySettingsRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDisplaySettingsRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{39}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *UpdateDisplaySettingsRequest) GetSettings() *DisplaySettings {
@@ -2806,7 +2979,7 @@ type UpdateDisplaySettingsResponse struct {
 
 func (x *UpdateDisplaySettingsResponse) Reset() {
 	*x = UpdateDisplaySettingsResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[40]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2818,7 +2991,7 @@ func (x *UpdateDisplaySettingsResponse) String() string {
 func (*UpdateDisplaySettingsResponse) ProtoMessage() {}
 
 func (x *UpdateDisplaySettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[40]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2831,7 +3004,7 @@ func (x *UpdateDisplaySettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDisplaySettingsResponse.ProtoReflect.Descriptor instead.
 func (*UpdateDisplaySettingsResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{40}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{43}
 }
 
 type WriteTransactionFormRequest struct {
@@ -2856,7 +3029,7 @@ type WriteTransactionFormRequest struct {
 
 func (x *WriteTransactionFormRequest) Reset() {
 	*x = WriteTransactionFormRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[41]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2868,7 +3041,7 @@ func (x *WriteTransactionFormRequest) String() string {
 func (*WriteTransactionFormRequest) ProtoMessage() {}
 
 func (x *WriteTransactionFormRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[41]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2881,7 +3054,7 @@ func (x *WriteTransactionFormRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteTransactionFormRequest.ProtoReflect.Descriptor instead.
 func (*WriteTransactionFormRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{41}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *WriteTransactionFormRequest) GetTransactionIdToSupersede() int32 {
@@ -2995,7 +3168,7 @@ type ExpenseFormInput struct {
 
 func (x *ExpenseFormInput) Reset() {
 	*x = ExpenseFormInput{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[42]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3007,7 +3180,7 @@ func (x *ExpenseFormInput) String() string {
 func (*ExpenseFormInput) ProtoMessage() {}
 
 func (x *ExpenseFormInput) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[42]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3020,7 +3193,7 @@ func (x *ExpenseFormInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExpenseFormInput.ProtoReflect.Descriptor instead.
 func (*ExpenseFormInput) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{42}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ExpenseFormInput) GetTimestamp() *timestamppb.Timestamp {
@@ -3125,7 +3298,7 @@ type RepaymentInput struct {
 
 func (x *RepaymentInput) Reset() {
 	*x = RepaymentInput{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[43]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3137,7 +3310,7 @@ func (x *RepaymentInput) String() string {
 func (*RepaymentInput) ProtoMessage() {}
 
 func (x *RepaymentInput) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[43]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3150,7 +3323,7 @@ func (x *RepaymentInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RepaymentInput.ProtoReflect.Descriptor instead.
 func (*RepaymentInput) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{43}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *RepaymentInput) GetAccountId() int32 {
@@ -3193,7 +3366,7 @@ type IncomeFormInput struct {
 
 func (x *IncomeFormInput) Reset() {
 	*x = IncomeFormInput{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[44]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3205,7 +3378,7 @@ func (x *IncomeFormInput) String() string {
 func (*IncomeFormInput) ProtoMessage() {}
 
 func (x *IncomeFormInput) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[44]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3218,7 +3391,7 @@ func (x *IncomeFormInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IncomeFormInput.ProtoReflect.Descriptor instead.
 func (*IncomeFormInput) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{44}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *IncomeFormInput) GetTimestamp() *timestamppb.Timestamp {
@@ -3306,7 +3479,7 @@ type TransferFormInput struct {
 
 func (x *TransferFormInput) Reset() {
 	*x = TransferFormInput{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[45]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3318,7 +3491,7 @@ func (x *TransferFormInput) String() string {
 func (*TransferFormInput) ProtoMessage() {}
 
 func (x *TransferFormInput) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[45]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3331,7 +3504,7 @@ func (x *TransferFormInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferFormInput.ProtoReflect.Descriptor instead.
 func (*TransferFormInput) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{45}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *TransferFormInput) GetTimestamp() *timestamppb.Timestamp {
@@ -3392,7 +3565,7 @@ type WriteTransactionFormResponse struct {
 
 func (x *WriteTransactionFormResponse) Reset() {
 	*x = WriteTransactionFormResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[46]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3404,7 +3577,7 @@ func (x *WriteTransactionFormResponse) String() string {
 func (*WriteTransactionFormResponse) ProtoMessage() {}
 
 func (x *WriteTransactionFormResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[46]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3417,7 +3590,7 @@ func (x *WriteTransactionFormResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteTransactionFormResponse.ProtoReflect.Descriptor instead.
 func (*WriteTransactionFormResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{46}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *WriteTransactionFormResponse) GetTransactionId() int32 {
@@ -3436,7 +3609,7 @@ type SuggestRequest struct {
 
 func (x *SuggestRequest) Reset() {
 	*x = SuggestRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[47]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3448,7 +3621,7 @@ func (x *SuggestRequest) String() string {
 func (*SuggestRequest) ProtoMessage() {}
 
 func (x *SuggestRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[47]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3461,7 +3634,7 @@ func (x *SuggestRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestRequest.ProtoReflect.Descriptor instead.
 func (*SuggestRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{47}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SuggestRequest) GetSessionId() string {
@@ -3480,7 +3653,7 @@ type SuggestResponse struct {
 
 func (x *SuggestResponse) Reset() {
 	*x = SuggestResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[48]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3492,7 +3665,7 @@ func (x *SuggestResponse) String() string {
 func (*SuggestResponse) ProtoMessage() {}
 
 func (x *SuggestResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[48]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3505,7 +3678,7 @@ func (x *SuggestResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestResponse.ProtoReflect.Descriptor instead.
 func (*SuggestResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{48}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *SuggestResponse) GetDrafts() []*TransactionDraft {
@@ -3526,7 +3699,7 @@ type IgnoreDraftOriginsRequest struct {
 
 func (x *IgnoreDraftOriginsRequest) Reset() {
 	*x = IgnoreDraftOriginsRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[49]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3538,7 +3711,7 @@ func (x *IgnoreDraftOriginsRequest) String() string {
 func (*IgnoreDraftOriginsRequest) ProtoMessage() {}
 
 func (x *IgnoreDraftOriginsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[49]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3551,7 +3724,7 @@ func (x *IgnoreDraftOriginsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IgnoreDraftOriginsRequest.ProtoReflect.Descriptor instead.
 func (*IgnoreDraftOriginsRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{49}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *IgnoreDraftOriginsRequest) GetOrigins() []*OriginKey {
@@ -3576,7 +3749,7 @@ type IgnoreDraftOriginsResponse struct {
 
 func (x *IgnoreDraftOriginsResponse) Reset() {
 	*x = IgnoreDraftOriginsResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[50]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3588,7 +3761,7 @@ func (x *IgnoreDraftOriginsResponse) String() string {
 func (*IgnoreDraftOriginsResponse) ProtoMessage() {}
 
 func (x *IgnoreDraftOriginsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[50]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3601,7 +3774,7 @@ func (x *IgnoreDraftOriginsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IgnoreDraftOriginsResponse.ProtoReflect.Descriptor instead.
 func (*IgnoreDraftOriginsResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{50}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{53}
 }
 
 type UnignoreDraftOriginsRequest struct {
@@ -3614,7 +3787,7 @@ type UnignoreDraftOriginsRequest struct {
 
 func (x *UnignoreDraftOriginsRequest) Reset() {
 	*x = UnignoreDraftOriginsRequest{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[51]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3626,7 +3799,7 @@ func (x *UnignoreDraftOriginsRequest) String() string {
 func (*UnignoreDraftOriginsRequest) ProtoMessage() {}
 
 func (x *UnignoreDraftOriginsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[51]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3639,7 +3812,7 @@ func (x *UnignoreDraftOriginsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnignoreDraftOriginsRequest.ProtoReflect.Descriptor instead.
 func (*UnignoreDraftOriginsRequest) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{51}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *UnignoreDraftOriginsRequest) GetOrigins() []*OriginKey {
@@ -3664,7 +3837,7 @@ type UnignoreDraftOriginsResponse struct {
 
 func (x *UnignoreDraftOriginsResponse) Reset() {
 	*x = UnignoreDraftOriginsResponse{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[52]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3676,7 +3849,7 @@ func (x *UnignoreDraftOriginsResponse) String() string {
 func (*UnignoreDraftOriginsResponse) ProtoMessage() {}
 
 func (x *UnignoreDraftOriginsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[52]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3689,7 +3862,7 @@ func (x *UnignoreDraftOriginsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnignoreDraftOriginsResponse.ProtoReflect.Descriptor instead.
 func (*UnignoreDraftOriginsResponse) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{52}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{55}
 }
 
 // OriginKey ties a recorded transaction back to the external event it came from.
@@ -3704,7 +3877,7 @@ type OriginKey struct {
 
 func (x *OriginKey) Reset() {
 	*x = OriginKey{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[53]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3716,7 +3889,7 @@ func (x *OriginKey) String() string {
 func (*OriginKey) ProtoMessage() {}
 
 func (x *OriginKey) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[53]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3729,7 +3902,7 @@ func (x *OriginKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OriginKey.ProtoReflect.Descriptor instead.
 func (*OriginKey) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{53}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *OriginKey) GetKind() OriginKind {
@@ -3759,7 +3932,7 @@ type StringCandidate struct {
 
 func (x *StringCandidate) Reset() {
 	*x = StringCandidate{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[54]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3771,7 +3944,7 @@ func (x *StringCandidate) String() string {
 func (*StringCandidate) ProtoMessage() {}
 
 func (x *StringCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[54]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3784,7 +3957,7 @@ func (x *StringCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StringCandidate.ProtoReflect.Descriptor instead.
 func (*StringCandidate) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{54}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *StringCandidate) GetConfidence() int32 {
@@ -3811,7 +3984,7 @@ type MoneyCandidate struct {
 
 func (x *MoneyCandidate) Reset() {
 	*x = MoneyCandidate{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[55]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3823,7 +3996,7 @@ func (x *MoneyCandidate) String() string {
 func (*MoneyCandidate) ProtoMessage() {}
 
 func (x *MoneyCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[55]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3836,7 +4009,7 @@ func (x *MoneyCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoneyCandidate.ProtoReflect.Descriptor instead.
 func (*MoneyCandidate) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{55}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *MoneyCandidate) GetConfidence() int32 {
@@ -3863,7 +4036,7 @@ type IdCandidate struct {
 
 func (x *IdCandidate) Reset() {
 	*x = IdCandidate{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[56]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3875,7 +4048,7 @@ func (x *IdCandidate) String() string {
 func (*IdCandidate) ProtoMessage() {}
 
 func (x *IdCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[56]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3888,7 +4061,7 @@ func (x *IdCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IdCandidate.ProtoReflect.Descriptor instead.
 func (*IdCandidate) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{56}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *IdCandidate) GetConfidence() int32 {
@@ -3915,7 +4088,7 @@ type TimestampCandidate struct {
 
 func (x *TimestampCandidate) Reset() {
 	*x = TimestampCandidate{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[57]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3927,7 +4100,7 @@ func (x *TimestampCandidate) String() string {
 func (*TimestampCandidate) ProtoMessage() {}
 
 func (x *TimestampCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[57]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3940,7 +4113,7 @@ func (x *TimestampCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimestampCandidate.ProtoReflect.Descriptor instead.
 func (*TimestampCandidate) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{57}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *TimestampCandidate) GetConfidence() int32 {
@@ -3967,7 +4140,7 @@ type TagNames struct {
 
 func (x *TagNames) Reset() {
 	*x = TagNames{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[58]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3979,7 +4152,7 @@ func (x *TagNames) String() string {
 func (*TagNames) ProtoMessage() {}
 
 func (x *TagNames) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[58]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3992,7 +4165,7 @@ func (x *TagNames) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TagNames.ProtoReflect.Descriptor instead.
 func (*TagNames) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{58}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *TagNames) GetNames() []string {
@@ -4012,7 +4185,7 @@ type TagsCandidate struct {
 
 func (x *TagsCandidate) Reset() {
 	*x = TagsCandidate{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[59]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4024,7 +4197,7 @@ func (x *TagsCandidate) String() string {
 func (*TagsCandidate) ProtoMessage() {}
 
 func (x *TagsCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[59]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4037,7 +4210,7 @@ func (x *TagsCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TagsCandidate.ProtoReflect.Descriptor instead.
 func (*TagsCandidate) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{59}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *TagsCandidate) GetConfidence() int32 {
@@ -4064,7 +4237,7 @@ type FormTypeCandidate struct {
 
 func (x *FormTypeCandidate) Reset() {
 	*x = FormTypeCandidate{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[60]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4076,7 +4249,7 @@ func (x *FormTypeCandidate) String() string {
 func (*FormTypeCandidate) ProtoMessage() {}
 
 func (x *FormTypeCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[60]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4089,7 +4262,7 @@ func (x *FormTypeCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FormTypeCandidate.ProtoReflect.Descriptor instead.
 func (*FormTypeCandidate) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{60}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *FormTypeCandidate) GetConfidence() int32 {
@@ -4116,7 +4289,7 @@ type SharingTypeCandidate struct {
 
 func (x *SharingTypeCandidate) Reset() {
 	*x = SharingTypeCandidate{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[61]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4128,7 +4301,7 @@ func (x *SharingTypeCandidate) String() string {
 func (*SharingTypeCandidate) ProtoMessage() {}
 
 func (x *SharingTypeCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[61]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4141,7 +4314,7 @@ func (x *SharingTypeCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SharingTypeCandidate.ProtoReflect.Descriptor instead.
 func (*SharingTypeCandidate) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{61}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *SharingTypeCandidate) GetConfidence() int32 {
@@ -4200,7 +4373,7 @@ type TransactionDraft struct {
 
 func (x *TransactionDraft) Reset() {
 	*x = TransactionDraft{}
-	mi := &file_prosper_v1_ledger_proto_msgTypes[62]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4212,7 +4385,7 @@ func (x *TransactionDraft) String() string {
 func (*TransactionDraft) ProtoMessage() {}
 
 func (x *TransactionDraft) ProtoReflect() protoreflect.Message {
-	mi := &file_prosper_v1_ledger_proto_msgTypes[62]
+	mi := &file_prosper_v1_ledger_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4225,7 +4398,7 @@ func (x *TransactionDraft) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransactionDraft.ProtoReflect.Descriptor instead.
 func (*TransactionDraft) Descriptor() ([]byte, []int) {
-	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{62}
+	return file_prosper_v1_ledger_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *TransactionDraft) GetOrigins() []*OriginKey {
@@ -4506,7 +4679,7 @@ const file_prosper_v1_ledger_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x122\n" +
 	"\x15source_transaction_id\x18\x02 \x01(\x05R\x13sourceTransactionId\x122\n" +
 	"\x15linked_transaction_id\x18\x03 \x01(\x05R\x13linkedTransactionId\x12<\n" +
-	"\tlink_type\x18\x04 \x01(\x0e2\x1f.prosper.v1.TransactionLinkTypeR\blinkType\"\xa8\x04\n" +
+	"\tlink_type\x18\x04 \x01(\x0e2\x1f.prosper.v1.TransactionLinkTypeR\blinkType\"\xe3\x04\n" +
 	"\vTransaction\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x10\n" +
 	"\x03iid\x18\x02 \x01(\x05R\x03iid\x128\n" +
@@ -4523,7 +4696,9 @@ const file_prosper_v1_ledger_proto_rawDesc = "" +
 	"\ais_void\x18\v \x01(\bR\x06isVoid\x12\x17\n" +
 	"\atag_ids\x18\f \x03(\x05R\x06tagIds\x12+\n" +
 	"\x05lines\x18\r \x03(\v2\x15.prosper.v1.EntryLineR\x05lines\x120\n" +
-	"\x06splits\x18\x0e \x03(\v2\x18.prosper.v1.SplitContextR\x06splitsB\t\n" +
+	"\x06splits\x18\x0e \x03(\v2\x18.prosper.v1.SplitContextR\x06splits\x129\n" +
+	"\n" +
+	"created_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\t\n" +
 	"\a_vendorB\b\n" +
 	"\x06_payerB\x0e\n" +
 	"\f_category_idB\n" +
@@ -4536,7 +4711,19 @@ const file_prosper_v1_ledger_proto_rawDesc = "" +
 	"\x17GetTransactionsResponse\x12;\n" +
 	"\ftransactions\x18\x01 \x03(\v2\x17.prosper.v1.TransactionR\ftransactions\x121\n" +
 	"\x05links\x18\x02 \x03(\v2\x1b.prosper.v1.TransactionLinkR\x05links\x12B\n" +
-	"\x0fledger_accounts\x18\x04 \x03(\v2\x19.prosper.v1.LedgerAccountR\x0eledgerAccounts\"?\n" +
+	"\x0fledger_accounts\x18\x04 \x03(\v2\x19.prosper.v1.LedgerAccountR\x0eledgerAccounts\"J\n" +
+	")GetRecordedOpenBankingTransactionsRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\"t\n" +
+	"*GetRecordedOpenBankingTransactionsResponse\x12F\n" +
+	"\ftransactions\x18\x01 \x03(\v2\".prosper.v1.OpenBankingTransactionR\ftransactions\"\xec\x01\n" +
+	"\x16OpenBankingTransaction\x12%\n" +
+	"\x0etransaction_id\x18\x01 \x01(\x05R\rtransactionId\x12\x1f\n" +
+	"\vexternal_id\x18\x02 \x01(\tR\n" +
+	"externalId\x128\n" +
+	"\ttimestamp\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12.\n" +
+	"\x13signed_amount_nanos\x18\x05 \x01(\x03R\x11signedAmountNanos\"?\n" +
 	"\x1eListAvailableCurrenciesRequest\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\"[\n" +
@@ -4770,7 +4957,7 @@ const file_prosper_v1_ledger_proto_rawDesc = "" +
 	"\x15FORM_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11FORM_TYPE_EXPENSE\x10\x01\x12\x14\n" +
 	"\x10FORM_TYPE_INCOME\x10\x02\x12\x16\n" +
-	"\x12FORM_TYPE_TRANSFER\x10\x032\xa4\b\n" +
+	"\x12FORM_TYPE_TRANSFER\x10\x032\xba\t\n" +
 	"\rLedgerService\x12N\n" +
 	"\vGetCoreData\x12\x1e.prosper.v1.GetCoreDataRequest\x1a\x1f.prosper.v1.GetCoreDataResponse\x12Z\n" +
 	"\x0fGetTransactions\x12\".prosper.v1.GetTransactionsRequest\x1a#.prosper.v1.GetTransactionsResponse\x12r\n" +
@@ -4783,7 +4970,8 @@ const file_prosper_v1_ledger_proto_rawDesc = "" +
 	"\x15UpdateDisplaySettings\x12(.prosper.v1.UpdateDisplaySettingsRequest\x1a).prosper.v1.UpdateDisplaySettingsResponse\x12B\n" +
 	"\aSuggest\x12\x1a.prosper.v1.SuggestRequest\x1a\x1b.prosper.v1.SuggestResponse\x12c\n" +
 	"\x12IgnoreDraftOrigins\x12%.prosper.v1.IgnoreDraftOriginsRequest\x1a&.prosper.v1.IgnoreDraftOriginsResponse\x12i\n" +
-	"\x14UnignoreDraftOrigins\x12'.prosper.v1.UnignoreDraftOriginsRequest\x1a(.prosper.v1.UnignoreDraftOriginsResponse2\xfc\x03\n" +
+	"\x14UnignoreDraftOrigins\x12'.prosper.v1.UnignoreDraftOriginsRequest\x1a(.prosper.v1.UnignoreDraftOriginsResponse\x12\x93\x01\n" +
+	"\"GetRecordedOpenBankingTransactions\x125.prosper.v1.GetRecordedOpenBankingTransactionsRequest\x1a6.prosper.v1.GetRecordedOpenBankingTransactionsResponse2\xfc\x03\n" +
 	"\vAuthService\x12Z\n" +
 	"\x0fValidateSession\x12\".prosper.v1.ValidateSessionRequest\x1a#.prosper.v1.ValidateSessionResponse\x12T\n" +
 	"\rCreateSession\x12 .prosper.v1.CreateSessionRequest\x1a!.prosper.v1.CreateSessionResponse\x12T\n" +
@@ -4806,85 +4994,88 @@ func file_prosper_v1_ledger_proto_rawDescGZIP() []byte {
 }
 
 var file_prosper_v1_ledger_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_prosper_v1_ledger_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
+var file_prosper_v1_ledger_proto_msgTypes = make([]protoimpl.MessageInfo, 66)
 var file_prosper_v1_ledger_proto_goTypes = []any{
-	(TransactionType)(0),                    // 0: prosper.v1.TransactionType
-	(LedgerAccountType)(0),                  // 1: prosper.v1.LedgerAccountType
-	(TransactionLinkType)(0),                // 2: prosper.v1.TransactionLinkType
-	(SharingType)(0),                        // 3: prosper.v1.SharingType
-	(OriginKind)(0),                         // 4: prosper.v1.OriginKind
-	(FormType)(0),                           // 5: prosper.v1.FormType
-	(*ValidateSessionRequest)(nil),          // 6: prosper.v1.ValidateSessionRequest
-	(*ValidateSessionResponse)(nil),         // 7: prosper.v1.ValidateSessionResponse
-	(*CreateSessionRequest)(nil),            // 8: prosper.v1.CreateSessionRequest
-	(*CreateSessionResponse)(nil),           // 9: prosper.v1.CreateSessionResponse
-	(*DeleteSessionRequest)(nil),            // 10: prosper.v1.DeleteSessionRequest
-	(*DeleteSessionResponse)(nil),           // 11: prosper.v1.DeleteSessionResponse
-	(*AuthenticateRequest)(nil),             // 12: prosper.v1.AuthenticateRequest
-	(*AuthenticateResponse)(nil),            // 13: prosper.v1.AuthenticateResponse
-	(*CountUsersRequest)(nil),               // 14: prosper.v1.CountUsersRequest
-	(*CountUsersResponse)(nil),              // 15: prosper.v1.CountUsersResponse
-	(*RegisterRequest)(nil),                 // 16: prosper.v1.RegisterRequest
-	(*RegisterResponse)(nil),                // 17: prosper.v1.RegisterResponse
-	(*Bank)(nil),                            // 18: prosper.v1.Bank
-	(*BankAccount)(nil),                     // 19: prosper.v1.BankAccount
-	(*Category)(nil),                        // 20: prosper.v1.Category
-	(*Tag)(nil),                             // 21: prosper.v1.Tag
-	(*Trip)(nil),                            // 22: prosper.v1.Trip
-	(*StockKey)(nil),                        // 23: prosper.v1.StockKey
-	(*Stock)(nil),                           // 24: prosper.v1.Stock
-	(*DisplaySettings)(nil),                 // 25: prosper.v1.DisplaySettings
-	(*GetCoreDataRequest)(nil),              // 26: prosper.v1.GetCoreDataRequest
-	(*GetCoreDataResponse)(nil),             // 27: prosper.v1.GetCoreDataResponse
-	(*LedgerAccount)(nil),                   // 28: prosper.v1.LedgerAccount
-	(*EntryLine)(nil),                       // 29: prosper.v1.EntryLine
-	(*SplitContext)(nil),                    // 30: prosper.v1.SplitContext
-	(*TransactionLink)(nil),                 // 31: prosper.v1.TransactionLink
-	(*Transaction)(nil),                     // 32: prosper.v1.Transaction
-	(*GetTransactionsRequest)(nil),          // 33: prosper.v1.GetTransactionsRequest
-	(*GetTransactionsResponse)(nil),         // 34: prosper.v1.GetTransactionsResponse
-	(*ListAvailableCurrenciesRequest)(nil),  // 35: prosper.v1.ListAvailableCurrenciesRequest
-	(*ListAvailableCurrenciesResponse)(nil), // 36: prosper.v1.ListAvailableCurrenciesResponse
-	(*CurrencyInfo)(nil),                    // 37: prosper.v1.CurrencyInfo
-	(*UpsertBankRequest)(nil),               // 38: prosper.v1.UpsertBankRequest
-	(*UpsertBankResponse)(nil),              // 39: prosper.v1.UpsertBankResponse
-	(*AccountUnit)(nil),                     // 40: prosper.v1.AccountUnit
-	(*UpsertBankAccountRequest)(nil),        // 41: prosper.v1.UpsertBankAccountRequest
-	(*UpsertBankAccountResponse)(nil),       // 42: prosper.v1.UpsertBankAccountResponse
-	(*UpsertCategoryRequest)(nil),           // 43: prosper.v1.UpsertCategoryRequest
-	(*UpsertCategoryResponse)(nil),          // 44: prosper.v1.UpsertCategoryResponse
-	(*UpdateDisplaySettingsRequest)(nil),    // 45: prosper.v1.UpdateDisplaySettingsRequest
-	(*UpdateDisplaySettingsResponse)(nil),   // 46: prosper.v1.UpdateDisplaySettingsResponse
-	(*WriteTransactionFormRequest)(nil),     // 47: prosper.v1.WriteTransactionFormRequest
-	(*ExpenseFormInput)(nil),                // 48: prosper.v1.ExpenseFormInput
-	(*RepaymentInput)(nil),                  // 49: prosper.v1.RepaymentInput
-	(*IncomeFormInput)(nil),                 // 50: prosper.v1.IncomeFormInput
-	(*TransferFormInput)(nil),               // 51: prosper.v1.TransferFormInput
-	(*WriteTransactionFormResponse)(nil),    // 52: prosper.v1.WriteTransactionFormResponse
-	(*SuggestRequest)(nil),                  // 53: prosper.v1.SuggestRequest
-	(*SuggestResponse)(nil),                 // 54: prosper.v1.SuggestResponse
-	(*IgnoreDraftOriginsRequest)(nil),       // 55: prosper.v1.IgnoreDraftOriginsRequest
-	(*IgnoreDraftOriginsResponse)(nil),      // 56: prosper.v1.IgnoreDraftOriginsResponse
-	(*UnignoreDraftOriginsRequest)(nil),     // 57: prosper.v1.UnignoreDraftOriginsRequest
-	(*UnignoreDraftOriginsResponse)(nil),    // 58: prosper.v1.UnignoreDraftOriginsResponse
-	(*OriginKey)(nil),                       // 59: prosper.v1.OriginKey
-	(*StringCandidate)(nil),                 // 60: prosper.v1.StringCandidate
-	(*MoneyCandidate)(nil),                  // 61: prosper.v1.MoneyCandidate
-	(*IdCandidate)(nil),                     // 62: prosper.v1.IdCandidate
-	(*TimestampCandidate)(nil),              // 63: prosper.v1.TimestampCandidate
-	(*TagNames)(nil),                        // 64: prosper.v1.TagNames
-	(*TagsCandidate)(nil),                   // 65: prosper.v1.TagsCandidate
-	(*FormTypeCandidate)(nil),               // 66: prosper.v1.FormTypeCandidate
-	(*SharingTypeCandidate)(nil),            // 67: prosper.v1.SharingTypeCandidate
-	(*TransactionDraft)(nil),                // 68: prosper.v1.TransactionDraft
-	(*timestamppb.Timestamp)(nil),           // 69: google.protobuf.Timestamp
+	(TransactionType)(0),                               // 0: prosper.v1.TransactionType
+	(LedgerAccountType)(0),                             // 1: prosper.v1.LedgerAccountType
+	(TransactionLinkType)(0),                           // 2: prosper.v1.TransactionLinkType
+	(SharingType)(0),                                   // 3: prosper.v1.SharingType
+	(OriginKind)(0),                                    // 4: prosper.v1.OriginKind
+	(FormType)(0),                                      // 5: prosper.v1.FormType
+	(*ValidateSessionRequest)(nil),                     // 6: prosper.v1.ValidateSessionRequest
+	(*ValidateSessionResponse)(nil),                    // 7: prosper.v1.ValidateSessionResponse
+	(*CreateSessionRequest)(nil),                       // 8: prosper.v1.CreateSessionRequest
+	(*CreateSessionResponse)(nil),                      // 9: prosper.v1.CreateSessionResponse
+	(*DeleteSessionRequest)(nil),                       // 10: prosper.v1.DeleteSessionRequest
+	(*DeleteSessionResponse)(nil),                      // 11: prosper.v1.DeleteSessionResponse
+	(*AuthenticateRequest)(nil),                        // 12: prosper.v1.AuthenticateRequest
+	(*AuthenticateResponse)(nil),                       // 13: prosper.v1.AuthenticateResponse
+	(*CountUsersRequest)(nil),                          // 14: prosper.v1.CountUsersRequest
+	(*CountUsersResponse)(nil),                         // 15: prosper.v1.CountUsersResponse
+	(*RegisterRequest)(nil),                            // 16: prosper.v1.RegisterRequest
+	(*RegisterResponse)(nil),                           // 17: prosper.v1.RegisterResponse
+	(*Bank)(nil),                                       // 18: prosper.v1.Bank
+	(*BankAccount)(nil),                                // 19: prosper.v1.BankAccount
+	(*Category)(nil),                                   // 20: prosper.v1.Category
+	(*Tag)(nil),                                        // 21: prosper.v1.Tag
+	(*Trip)(nil),                                       // 22: prosper.v1.Trip
+	(*StockKey)(nil),                                   // 23: prosper.v1.StockKey
+	(*Stock)(nil),                                      // 24: prosper.v1.Stock
+	(*DisplaySettings)(nil),                            // 25: prosper.v1.DisplaySettings
+	(*GetCoreDataRequest)(nil),                         // 26: prosper.v1.GetCoreDataRequest
+	(*GetCoreDataResponse)(nil),                        // 27: prosper.v1.GetCoreDataResponse
+	(*LedgerAccount)(nil),                              // 28: prosper.v1.LedgerAccount
+	(*EntryLine)(nil),                                  // 29: prosper.v1.EntryLine
+	(*SplitContext)(nil),                               // 30: prosper.v1.SplitContext
+	(*TransactionLink)(nil),                            // 31: prosper.v1.TransactionLink
+	(*Transaction)(nil),                                // 32: prosper.v1.Transaction
+	(*GetTransactionsRequest)(nil),                     // 33: prosper.v1.GetTransactionsRequest
+	(*GetTransactionsResponse)(nil),                    // 34: prosper.v1.GetTransactionsResponse
+	(*GetRecordedOpenBankingTransactionsRequest)(nil),  // 35: prosper.v1.GetRecordedOpenBankingTransactionsRequest
+	(*GetRecordedOpenBankingTransactionsResponse)(nil), // 36: prosper.v1.GetRecordedOpenBankingTransactionsResponse
+	(*OpenBankingTransaction)(nil),                     // 37: prosper.v1.OpenBankingTransaction
+	(*ListAvailableCurrenciesRequest)(nil),             // 38: prosper.v1.ListAvailableCurrenciesRequest
+	(*ListAvailableCurrenciesResponse)(nil),            // 39: prosper.v1.ListAvailableCurrenciesResponse
+	(*CurrencyInfo)(nil),                               // 40: prosper.v1.CurrencyInfo
+	(*UpsertBankRequest)(nil),                          // 41: prosper.v1.UpsertBankRequest
+	(*UpsertBankResponse)(nil),                         // 42: prosper.v1.UpsertBankResponse
+	(*AccountUnit)(nil),                                // 43: prosper.v1.AccountUnit
+	(*UpsertBankAccountRequest)(nil),                   // 44: prosper.v1.UpsertBankAccountRequest
+	(*UpsertBankAccountResponse)(nil),                  // 45: prosper.v1.UpsertBankAccountResponse
+	(*UpsertCategoryRequest)(nil),                      // 46: prosper.v1.UpsertCategoryRequest
+	(*UpsertCategoryResponse)(nil),                     // 47: prosper.v1.UpsertCategoryResponse
+	(*UpdateDisplaySettingsRequest)(nil),               // 48: prosper.v1.UpdateDisplaySettingsRequest
+	(*UpdateDisplaySettingsResponse)(nil),              // 49: prosper.v1.UpdateDisplaySettingsResponse
+	(*WriteTransactionFormRequest)(nil),                // 50: prosper.v1.WriteTransactionFormRequest
+	(*ExpenseFormInput)(nil),                           // 51: prosper.v1.ExpenseFormInput
+	(*RepaymentInput)(nil),                             // 52: prosper.v1.RepaymentInput
+	(*IncomeFormInput)(nil),                            // 53: prosper.v1.IncomeFormInput
+	(*TransferFormInput)(nil),                          // 54: prosper.v1.TransferFormInput
+	(*WriteTransactionFormResponse)(nil),               // 55: prosper.v1.WriteTransactionFormResponse
+	(*SuggestRequest)(nil),                             // 56: prosper.v1.SuggestRequest
+	(*SuggestResponse)(nil),                            // 57: prosper.v1.SuggestResponse
+	(*IgnoreDraftOriginsRequest)(nil),                  // 58: prosper.v1.IgnoreDraftOriginsRequest
+	(*IgnoreDraftOriginsResponse)(nil),                 // 59: prosper.v1.IgnoreDraftOriginsResponse
+	(*UnignoreDraftOriginsRequest)(nil),                // 60: prosper.v1.UnignoreDraftOriginsRequest
+	(*UnignoreDraftOriginsResponse)(nil),               // 61: prosper.v1.UnignoreDraftOriginsResponse
+	(*OriginKey)(nil),                                  // 62: prosper.v1.OriginKey
+	(*StringCandidate)(nil),                            // 63: prosper.v1.StringCandidate
+	(*MoneyCandidate)(nil),                             // 64: prosper.v1.MoneyCandidate
+	(*IdCandidate)(nil),                                // 65: prosper.v1.IdCandidate
+	(*TimestampCandidate)(nil),                         // 66: prosper.v1.TimestampCandidate
+	(*TagNames)(nil),                                   // 67: prosper.v1.TagNames
+	(*TagsCandidate)(nil),                              // 68: prosper.v1.TagsCandidate
+	(*FormTypeCandidate)(nil),                          // 69: prosper.v1.FormTypeCandidate
+	(*SharingTypeCandidate)(nil),                       // 70: prosper.v1.SharingTypeCandidate
+	(*TransactionDraft)(nil),                           // 71: prosper.v1.TransactionDraft
+	(*timestamppb.Timestamp)(nil),                      // 72: google.protobuf.Timestamp
 }
 var file_prosper_v1_ledger_proto_depIdxs = []int32{
-	69, // 0: prosper.v1.ValidateSessionResponse.extended_expires_at:type_name -> google.protobuf.Timestamp
-	69, // 1: prosper.v1.CreateSessionResponse.expires_at:type_name -> google.protobuf.Timestamp
+	72, // 0: prosper.v1.ValidateSessionResponse.extended_expires_at:type_name -> google.protobuf.Timestamp
+	72, // 1: prosper.v1.CreateSessionResponse.expires_at:type_name -> google.protobuf.Timestamp
 	23, // 2: prosper.v1.BankAccount.stock:type_name -> prosper.v1.StockKey
-	69, // 3: prosper.v1.Trip.start:type_name -> google.protobuf.Timestamp
-	69, // 4: prosper.v1.Trip.end:type_name -> google.protobuf.Timestamp
+	72, // 3: prosper.v1.Trip.start:type_name -> google.protobuf.Timestamp
+	72, // 4: prosper.v1.Trip.end:type_name -> google.protobuf.Timestamp
 	18, // 5: prosper.v1.GetCoreDataResponse.banks:type_name -> prosper.v1.Bank
 	19, // 6: prosper.v1.GetCoreDataResponse.bank_accounts:type_name -> prosper.v1.BankAccount
 	20, // 7: prosper.v1.GetCoreDataResponse.categories:type_name -> prosper.v1.Category
@@ -4895,95 +5086,100 @@ var file_prosper_v1_ledger_proto_depIdxs = []int32{
 	1,  // 12: prosper.v1.LedgerAccount.type:type_name -> prosper.v1.LedgerAccountType
 	23, // 13: prosper.v1.EntryLine.stock:type_name -> prosper.v1.StockKey
 	2,  // 14: prosper.v1.TransactionLink.link_type:type_name -> prosper.v1.TransactionLinkType
-	69, // 15: prosper.v1.Transaction.timestamp:type_name -> google.protobuf.Timestamp
+	72, // 15: prosper.v1.Transaction.timestamp:type_name -> google.protobuf.Timestamp
 	0,  // 16: prosper.v1.Transaction.type:type_name -> prosper.v1.TransactionType
 	29, // 17: prosper.v1.Transaction.lines:type_name -> prosper.v1.EntryLine
 	30, // 18: prosper.v1.Transaction.splits:type_name -> prosper.v1.SplitContext
-	32, // 19: prosper.v1.GetTransactionsResponse.transactions:type_name -> prosper.v1.Transaction
-	31, // 20: prosper.v1.GetTransactionsResponse.links:type_name -> prosper.v1.TransactionLink
-	28, // 21: prosper.v1.GetTransactionsResponse.ledger_accounts:type_name -> prosper.v1.LedgerAccount
-	37, // 22: prosper.v1.ListAvailableCurrenciesResponse.currencies:type_name -> prosper.v1.CurrencyInfo
-	18, // 23: prosper.v1.UpsertBankRequest.bank:type_name -> prosper.v1.Bank
-	23, // 24: prosper.v1.AccountUnit.stock:type_name -> prosper.v1.StockKey
-	40, // 25: prosper.v1.UpsertBankAccountRequest.unit:type_name -> prosper.v1.AccountUnit
-	20, // 26: prosper.v1.UpsertCategoryRequest.category:type_name -> prosper.v1.Category
-	25, // 27: prosper.v1.UpdateDisplaySettingsRequest.settings:type_name -> prosper.v1.DisplaySettings
-	59, // 28: prosper.v1.WriteTransactionFormRequest.origins:type_name -> prosper.v1.OriginKey
-	48, // 29: prosper.v1.WriteTransactionFormRequest.expense:type_name -> prosper.v1.ExpenseFormInput
-	50, // 30: prosper.v1.WriteTransactionFormRequest.income:type_name -> prosper.v1.IncomeFormInput
-	51, // 31: prosper.v1.WriteTransactionFormRequest.transfer:type_name -> prosper.v1.TransferFormInput
-	69, // 32: prosper.v1.ExpenseFormInput.timestamp:type_name -> google.protobuf.Timestamp
-	3,  // 33: prosper.v1.ExpenseFormInput.sharing_type:type_name -> prosper.v1.SharingType
-	49, // 34: prosper.v1.ExpenseFormInput.repayment:type_name -> prosper.v1.RepaymentInput
-	69, // 35: prosper.v1.RepaymentInput.timestamp:type_name -> google.protobuf.Timestamp
-	69, // 36: prosper.v1.IncomeFormInput.timestamp:type_name -> google.protobuf.Timestamp
-	69, // 37: prosper.v1.TransferFormInput.timestamp:type_name -> google.protobuf.Timestamp
-	68, // 38: prosper.v1.SuggestResponse.drafts:type_name -> prosper.v1.TransactionDraft
-	59, // 39: prosper.v1.IgnoreDraftOriginsRequest.origins:type_name -> prosper.v1.OriginKey
-	59, // 40: prosper.v1.UnignoreDraftOriginsRequest.origins:type_name -> prosper.v1.OriginKey
-	4,  // 41: prosper.v1.OriginKey.kind:type_name -> prosper.v1.OriginKind
-	69, // 42: prosper.v1.TimestampCandidate.value:type_name -> google.protobuf.Timestamp
-	64, // 43: prosper.v1.TagsCandidate.value:type_name -> prosper.v1.TagNames
-	5,  // 44: prosper.v1.FormTypeCandidate.value:type_name -> prosper.v1.FormType
-	3,  // 45: prosper.v1.SharingTypeCandidate.value:type_name -> prosper.v1.SharingType
-	59, // 46: prosper.v1.TransactionDraft.origins:type_name -> prosper.v1.OriginKey
-	66, // 47: prosper.v1.TransactionDraft.form_type:type_name -> prosper.v1.FormTypeCandidate
-	63, // 48: prosper.v1.TransactionDraft.timestamp:type_name -> prosper.v1.TimestampCandidate
-	61, // 49: prosper.v1.TransactionDraft.amount:type_name -> prosper.v1.MoneyCandidate
-	61, // 50: prosper.v1.TransactionDraft.own_share_amount:type_name -> prosper.v1.MoneyCandidate
-	61, // 51: prosper.v1.TransactionDraft.amount_received:type_name -> prosper.v1.MoneyCandidate
-	62, // 52: prosper.v1.TransactionDraft.account_from_id:type_name -> prosper.v1.IdCandidate
-	62, // 53: prosper.v1.TransactionDraft.account_to_id:type_name -> prosper.v1.IdCandidate
-	62, // 54: prosper.v1.TransactionDraft.category_id:type_name -> prosper.v1.IdCandidate
-	60, // 55: prosper.v1.TransactionDraft.vendor:type_name -> prosper.v1.StringCandidate
-	60, // 56: prosper.v1.TransactionDraft.payer:type_name -> prosper.v1.StringCandidate
-	60, // 57: prosper.v1.TransactionDraft.description:type_name -> prosper.v1.StringCandidate
-	60, // 58: prosper.v1.TransactionDraft.companion:type_name -> prosper.v1.StringCandidate
-	60, // 59: prosper.v1.TransactionDraft.currency:type_name -> prosper.v1.StringCandidate
-	67, // 60: prosper.v1.TransactionDraft.sharing_type:type_name -> prosper.v1.SharingTypeCandidate
-	65, // 61: prosper.v1.TransactionDraft.tags:type_name -> prosper.v1.TagsCandidate
-	60, // 62: prosper.v1.TransactionDraft.trip_name:type_name -> prosper.v1.StringCandidate
-	62, // 63: prosper.v1.TransactionDraft.repayment_category_id:type_name -> prosper.v1.IdCandidate
-	62, // 64: prosper.v1.TransactionDraft.parent_transaction_id:type_name -> prosper.v1.IdCandidate
-	26, // 65: prosper.v1.LedgerService.GetCoreData:input_type -> prosper.v1.GetCoreDataRequest
-	33, // 66: prosper.v1.LedgerService.GetTransactions:input_type -> prosper.v1.GetTransactionsRequest
-	35, // 67: prosper.v1.LedgerService.ListAvailableCurrencies:input_type -> prosper.v1.ListAvailableCurrenciesRequest
-	47, // 68: prosper.v1.LedgerService.WriteTransactionForm:input_type -> prosper.v1.WriteTransactionFormRequest
-	41, // 69: prosper.v1.LedgerService.UpsertBankAccount:input_type -> prosper.v1.UpsertBankAccountRequest
-	38, // 70: prosper.v1.LedgerService.UpsertBank:input_type -> prosper.v1.UpsertBankRequest
-	43, // 71: prosper.v1.LedgerService.UpsertCategory:input_type -> prosper.v1.UpsertCategoryRequest
-	45, // 72: prosper.v1.LedgerService.UpdateDisplaySettings:input_type -> prosper.v1.UpdateDisplaySettingsRequest
-	53, // 73: prosper.v1.LedgerService.Suggest:input_type -> prosper.v1.SuggestRequest
-	55, // 74: prosper.v1.LedgerService.IgnoreDraftOrigins:input_type -> prosper.v1.IgnoreDraftOriginsRequest
-	57, // 75: prosper.v1.LedgerService.UnignoreDraftOrigins:input_type -> prosper.v1.UnignoreDraftOriginsRequest
-	6,  // 76: prosper.v1.AuthService.ValidateSession:input_type -> prosper.v1.ValidateSessionRequest
-	8,  // 77: prosper.v1.AuthService.CreateSession:input_type -> prosper.v1.CreateSessionRequest
-	10, // 78: prosper.v1.AuthService.DeleteSession:input_type -> prosper.v1.DeleteSessionRequest
-	12, // 79: prosper.v1.AuthService.Authenticate:input_type -> prosper.v1.AuthenticateRequest
-	14, // 80: prosper.v1.AuthService.CountUsers:input_type -> prosper.v1.CountUsersRequest
-	16, // 81: prosper.v1.AuthService.Register:input_type -> prosper.v1.RegisterRequest
-	27, // 82: prosper.v1.LedgerService.GetCoreData:output_type -> prosper.v1.GetCoreDataResponse
-	34, // 83: prosper.v1.LedgerService.GetTransactions:output_type -> prosper.v1.GetTransactionsResponse
-	36, // 84: prosper.v1.LedgerService.ListAvailableCurrencies:output_type -> prosper.v1.ListAvailableCurrenciesResponse
-	52, // 85: prosper.v1.LedgerService.WriteTransactionForm:output_type -> prosper.v1.WriteTransactionFormResponse
-	42, // 86: prosper.v1.LedgerService.UpsertBankAccount:output_type -> prosper.v1.UpsertBankAccountResponse
-	39, // 87: prosper.v1.LedgerService.UpsertBank:output_type -> prosper.v1.UpsertBankResponse
-	44, // 88: prosper.v1.LedgerService.UpsertCategory:output_type -> prosper.v1.UpsertCategoryResponse
-	46, // 89: prosper.v1.LedgerService.UpdateDisplaySettings:output_type -> prosper.v1.UpdateDisplaySettingsResponse
-	54, // 90: prosper.v1.LedgerService.Suggest:output_type -> prosper.v1.SuggestResponse
-	56, // 91: prosper.v1.LedgerService.IgnoreDraftOrigins:output_type -> prosper.v1.IgnoreDraftOriginsResponse
-	58, // 92: prosper.v1.LedgerService.UnignoreDraftOrigins:output_type -> prosper.v1.UnignoreDraftOriginsResponse
-	7,  // 93: prosper.v1.AuthService.ValidateSession:output_type -> prosper.v1.ValidateSessionResponse
-	9,  // 94: prosper.v1.AuthService.CreateSession:output_type -> prosper.v1.CreateSessionResponse
-	11, // 95: prosper.v1.AuthService.DeleteSession:output_type -> prosper.v1.DeleteSessionResponse
-	13, // 96: prosper.v1.AuthService.Authenticate:output_type -> prosper.v1.AuthenticateResponse
-	15, // 97: prosper.v1.AuthService.CountUsers:output_type -> prosper.v1.CountUsersResponse
-	17, // 98: prosper.v1.AuthService.Register:output_type -> prosper.v1.RegisterResponse
-	82, // [82:99] is the sub-list for method output_type
-	65, // [65:82] is the sub-list for method input_type
-	65, // [65:65] is the sub-list for extension type_name
-	65, // [65:65] is the sub-list for extension extendee
-	0,  // [0:65] is the sub-list for field type_name
+	72, // 19: prosper.v1.Transaction.created_at:type_name -> google.protobuf.Timestamp
+	32, // 20: prosper.v1.GetTransactionsResponse.transactions:type_name -> prosper.v1.Transaction
+	31, // 21: prosper.v1.GetTransactionsResponse.links:type_name -> prosper.v1.TransactionLink
+	28, // 22: prosper.v1.GetTransactionsResponse.ledger_accounts:type_name -> prosper.v1.LedgerAccount
+	37, // 23: prosper.v1.GetRecordedOpenBankingTransactionsResponse.transactions:type_name -> prosper.v1.OpenBankingTransaction
+	72, // 24: prosper.v1.OpenBankingTransaction.timestamp:type_name -> google.protobuf.Timestamp
+	40, // 25: prosper.v1.ListAvailableCurrenciesResponse.currencies:type_name -> prosper.v1.CurrencyInfo
+	18, // 26: prosper.v1.UpsertBankRequest.bank:type_name -> prosper.v1.Bank
+	23, // 27: prosper.v1.AccountUnit.stock:type_name -> prosper.v1.StockKey
+	43, // 28: prosper.v1.UpsertBankAccountRequest.unit:type_name -> prosper.v1.AccountUnit
+	20, // 29: prosper.v1.UpsertCategoryRequest.category:type_name -> prosper.v1.Category
+	25, // 30: prosper.v1.UpdateDisplaySettingsRequest.settings:type_name -> prosper.v1.DisplaySettings
+	62, // 31: prosper.v1.WriteTransactionFormRequest.origins:type_name -> prosper.v1.OriginKey
+	51, // 32: prosper.v1.WriteTransactionFormRequest.expense:type_name -> prosper.v1.ExpenseFormInput
+	53, // 33: prosper.v1.WriteTransactionFormRequest.income:type_name -> prosper.v1.IncomeFormInput
+	54, // 34: prosper.v1.WriteTransactionFormRequest.transfer:type_name -> prosper.v1.TransferFormInput
+	72, // 35: prosper.v1.ExpenseFormInput.timestamp:type_name -> google.protobuf.Timestamp
+	3,  // 36: prosper.v1.ExpenseFormInput.sharing_type:type_name -> prosper.v1.SharingType
+	52, // 37: prosper.v1.ExpenseFormInput.repayment:type_name -> prosper.v1.RepaymentInput
+	72, // 38: prosper.v1.RepaymentInput.timestamp:type_name -> google.protobuf.Timestamp
+	72, // 39: prosper.v1.IncomeFormInput.timestamp:type_name -> google.protobuf.Timestamp
+	72, // 40: prosper.v1.TransferFormInput.timestamp:type_name -> google.protobuf.Timestamp
+	71, // 41: prosper.v1.SuggestResponse.drafts:type_name -> prosper.v1.TransactionDraft
+	62, // 42: prosper.v1.IgnoreDraftOriginsRequest.origins:type_name -> prosper.v1.OriginKey
+	62, // 43: prosper.v1.UnignoreDraftOriginsRequest.origins:type_name -> prosper.v1.OriginKey
+	4,  // 44: prosper.v1.OriginKey.kind:type_name -> prosper.v1.OriginKind
+	72, // 45: prosper.v1.TimestampCandidate.value:type_name -> google.protobuf.Timestamp
+	67, // 46: prosper.v1.TagsCandidate.value:type_name -> prosper.v1.TagNames
+	5,  // 47: prosper.v1.FormTypeCandidate.value:type_name -> prosper.v1.FormType
+	3,  // 48: prosper.v1.SharingTypeCandidate.value:type_name -> prosper.v1.SharingType
+	62, // 49: prosper.v1.TransactionDraft.origins:type_name -> prosper.v1.OriginKey
+	69, // 50: prosper.v1.TransactionDraft.form_type:type_name -> prosper.v1.FormTypeCandidate
+	66, // 51: prosper.v1.TransactionDraft.timestamp:type_name -> prosper.v1.TimestampCandidate
+	64, // 52: prosper.v1.TransactionDraft.amount:type_name -> prosper.v1.MoneyCandidate
+	64, // 53: prosper.v1.TransactionDraft.own_share_amount:type_name -> prosper.v1.MoneyCandidate
+	64, // 54: prosper.v1.TransactionDraft.amount_received:type_name -> prosper.v1.MoneyCandidate
+	65, // 55: prosper.v1.TransactionDraft.account_from_id:type_name -> prosper.v1.IdCandidate
+	65, // 56: prosper.v1.TransactionDraft.account_to_id:type_name -> prosper.v1.IdCandidate
+	65, // 57: prosper.v1.TransactionDraft.category_id:type_name -> prosper.v1.IdCandidate
+	63, // 58: prosper.v1.TransactionDraft.vendor:type_name -> prosper.v1.StringCandidate
+	63, // 59: prosper.v1.TransactionDraft.payer:type_name -> prosper.v1.StringCandidate
+	63, // 60: prosper.v1.TransactionDraft.description:type_name -> prosper.v1.StringCandidate
+	63, // 61: prosper.v1.TransactionDraft.companion:type_name -> prosper.v1.StringCandidate
+	63, // 62: prosper.v1.TransactionDraft.currency:type_name -> prosper.v1.StringCandidate
+	70, // 63: prosper.v1.TransactionDraft.sharing_type:type_name -> prosper.v1.SharingTypeCandidate
+	68, // 64: prosper.v1.TransactionDraft.tags:type_name -> prosper.v1.TagsCandidate
+	63, // 65: prosper.v1.TransactionDraft.trip_name:type_name -> prosper.v1.StringCandidate
+	65, // 66: prosper.v1.TransactionDraft.repayment_category_id:type_name -> prosper.v1.IdCandidate
+	65, // 67: prosper.v1.TransactionDraft.parent_transaction_id:type_name -> prosper.v1.IdCandidate
+	26, // 68: prosper.v1.LedgerService.GetCoreData:input_type -> prosper.v1.GetCoreDataRequest
+	33, // 69: prosper.v1.LedgerService.GetTransactions:input_type -> prosper.v1.GetTransactionsRequest
+	38, // 70: prosper.v1.LedgerService.ListAvailableCurrencies:input_type -> prosper.v1.ListAvailableCurrenciesRequest
+	50, // 71: prosper.v1.LedgerService.WriteTransactionForm:input_type -> prosper.v1.WriteTransactionFormRequest
+	44, // 72: prosper.v1.LedgerService.UpsertBankAccount:input_type -> prosper.v1.UpsertBankAccountRequest
+	41, // 73: prosper.v1.LedgerService.UpsertBank:input_type -> prosper.v1.UpsertBankRequest
+	46, // 74: prosper.v1.LedgerService.UpsertCategory:input_type -> prosper.v1.UpsertCategoryRequest
+	48, // 75: prosper.v1.LedgerService.UpdateDisplaySettings:input_type -> prosper.v1.UpdateDisplaySettingsRequest
+	56, // 76: prosper.v1.LedgerService.Suggest:input_type -> prosper.v1.SuggestRequest
+	58, // 77: prosper.v1.LedgerService.IgnoreDraftOrigins:input_type -> prosper.v1.IgnoreDraftOriginsRequest
+	60, // 78: prosper.v1.LedgerService.UnignoreDraftOrigins:input_type -> prosper.v1.UnignoreDraftOriginsRequest
+	35, // 79: prosper.v1.LedgerService.GetRecordedOpenBankingTransactions:input_type -> prosper.v1.GetRecordedOpenBankingTransactionsRequest
+	6,  // 80: prosper.v1.AuthService.ValidateSession:input_type -> prosper.v1.ValidateSessionRequest
+	8,  // 81: prosper.v1.AuthService.CreateSession:input_type -> prosper.v1.CreateSessionRequest
+	10, // 82: prosper.v1.AuthService.DeleteSession:input_type -> prosper.v1.DeleteSessionRequest
+	12, // 83: prosper.v1.AuthService.Authenticate:input_type -> prosper.v1.AuthenticateRequest
+	14, // 84: prosper.v1.AuthService.CountUsers:input_type -> prosper.v1.CountUsersRequest
+	16, // 85: prosper.v1.AuthService.Register:input_type -> prosper.v1.RegisterRequest
+	27, // 86: prosper.v1.LedgerService.GetCoreData:output_type -> prosper.v1.GetCoreDataResponse
+	34, // 87: prosper.v1.LedgerService.GetTransactions:output_type -> prosper.v1.GetTransactionsResponse
+	39, // 88: prosper.v1.LedgerService.ListAvailableCurrencies:output_type -> prosper.v1.ListAvailableCurrenciesResponse
+	55, // 89: prosper.v1.LedgerService.WriteTransactionForm:output_type -> prosper.v1.WriteTransactionFormResponse
+	45, // 90: prosper.v1.LedgerService.UpsertBankAccount:output_type -> prosper.v1.UpsertBankAccountResponse
+	42, // 91: prosper.v1.LedgerService.UpsertBank:output_type -> prosper.v1.UpsertBankResponse
+	47, // 92: prosper.v1.LedgerService.UpsertCategory:output_type -> prosper.v1.UpsertCategoryResponse
+	49, // 93: prosper.v1.LedgerService.UpdateDisplaySettings:output_type -> prosper.v1.UpdateDisplaySettingsResponse
+	57, // 94: prosper.v1.LedgerService.Suggest:output_type -> prosper.v1.SuggestResponse
+	59, // 95: prosper.v1.LedgerService.IgnoreDraftOrigins:output_type -> prosper.v1.IgnoreDraftOriginsResponse
+	61, // 96: prosper.v1.LedgerService.UnignoreDraftOrigins:output_type -> prosper.v1.UnignoreDraftOriginsResponse
+	36, // 97: prosper.v1.LedgerService.GetRecordedOpenBankingTransactions:output_type -> prosper.v1.GetRecordedOpenBankingTransactionsResponse
+	7,  // 98: prosper.v1.AuthService.ValidateSession:output_type -> prosper.v1.ValidateSessionResponse
+	9,  // 99: prosper.v1.AuthService.CreateSession:output_type -> prosper.v1.CreateSessionResponse
+	11, // 100: prosper.v1.AuthService.DeleteSession:output_type -> prosper.v1.DeleteSessionResponse
+	13, // 101: prosper.v1.AuthService.Authenticate:output_type -> prosper.v1.AuthenticateResponse
+	15, // 102: prosper.v1.AuthService.CountUsers:output_type -> prosper.v1.CountUsersResponse
+	17, // 103: prosper.v1.AuthService.Register:output_type -> prosper.v1.RegisterResponse
+	86, // [86:104] is the sub-list for method output_type
+	68, // [68:86] is the sub-list for method input_type
+	68, // [68:68] is the sub-list for extension type_name
+	68, // [68:68] is the sub-list for extension extendee
+	0,  // [0:68] is the sub-list for field type_name
 }
 
 func init() { file_prosper_v1_ledger_proto_init() }
@@ -4998,26 +5194,26 @@ func file_prosper_v1_ledger_proto_init() {
 	file_prosper_v1_ledger_proto_msgTypes[22].OneofWrappers = []any{}
 	file_prosper_v1_ledger_proto_msgTypes[23].OneofWrappers = []any{}
 	file_prosper_v1_ledger_proto_msgTypes[26].OneofWrappers = []any{}
-	file_prosper_v1_ledger_proto_msgTypes[34].OneofWrappers = []any{
+	file_prosper_v1_ledger_proto_msgTypes[37].OneofWrappers = []any{
 		(*AccountUnit_CurrencyCode)(nil),
 		(*AccountUnit_Stock)(nil),
 	}
-	file_prosper_v1_ledger_proto_msgTypes[35].OneofWrappers = []any{}
-	file_prosper_v1_ledger_proto_msgTypes[41].OneofWrappers = []any{
+	file_prosper_v1_ledger_proto_msgTypes[38].OneofWrappers = []any{}
+	file_prosper_v1_ledger_proto_msgTypes[44].OneofWrappers = []any{
 		(*WriteTransactionFormRequest_Expense)(nil),
 		(*WriteTransactionFormRequest_Income)(nil),
 		(*WriteTransactionFormRequest_Transfer)(nil),
 	}
-	file_prosper_v1_ledger_proto_msgTypes[42].OneofWrappers = []any{}
-	file_prosper_v1_ledger_proto_msgTypes[44].OneofWrappers = []any{}
 	file_prosper_v1_ledger_proto_msgTypes[45].OneofWrappers = []any{}
+	file_prosper_v1_ledger_proto_msgTypes[47].OneofWrappers = []any{}
+	file_prosper_v1_ledger_proto_msgTypes[48].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_prosper_v1_ledger_proto_rawDesc), len(file_prosper_v1_ledger_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   63,
+			NumMessages:   66,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

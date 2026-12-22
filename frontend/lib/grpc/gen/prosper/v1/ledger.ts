@@ -536,6 +536,12 @@ export interface Transaction {
      * @generated from protobuf field: repeated prosper.v1.SplitContext splits = 14
      */
     splits: SplitContext[];
+    /**
+     * When this transaction version was recorded.
+     *
+     * @generated from protobuf field: google.protobuf.Timestamp created_at = 15
+     */
+    createdAt?: Timestamp;
 }
 /**
  * @generated from protobuf message prosper.v1.GetTransactionsRequest
@@ -562,6 +568,49 @@ export interface GetTransactionsResponse {
      * @generated from protobuf field: repeated prosper.v1.LedgerAccount ledger_accounts = 4
      */
     ledgerAccounts: LedgerAccount[];
+}
+/**
+ * @generated from protobuf message prosper.v1.GetRecordedOpenBankingTransactionsRequest
+ */
+export interface GetRecordedOpenBankingTransactionsRequest {
+    /**
+     * @generated from protobuf field: string session_id = 1
+     */
+    sessionId: string;
+}
+/**
+ * @generated from protobuf message prosper.v1.GetRecordedOpenBankingTransactionsResponse
+ */
+export interface GetRecordedOpenBankingTransactionsResponse {
+    /**
+     * @generated from protobuf field: repeated prosper.v1.OpenBankingTransaction transactions = 1
+     */
+    transactions: OpenBankingTransaction[];
+}
+/**
+ * @generated from protobuf message prosper.v1.OpenBankingTransaction
+ */
+export interface OpenBankingTransaction {
+    /**
+     * @generated from protobuf field: int32 transaction_id = 1
+     */
+    transactionId: number;
+    /**
+     * @generated from protobuf field: string external_id = 2
+     */
+    externalId: string;
+    /**
+     * @generated from protobuf field: google.protobuf.Timestamp timestamp = 3
+     */
+    timestamp?: Timestamp;
+    /**
+     * @generated from protobuf field: string description = 4
+     */
+    description: string;
+    /**
+     * @generated from protobuf field: int64 signed_amount_nanos = 5
+     */
+    signedAmountNanos: bigint;
 }
 /**
  * ListAvailableCurrenciesRequest asks for the seed list of currencies
@@ -3051,7 +3100,8 @@ class Transaction$Type extends MessageType<Transaction> {
             { no: 11, name: "is_void", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
             { no: 12, name: "tag_ids", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 5 /*ScalarType.INT32*/ },
             { no: 13, name: "lines", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => EntryLine },
-            { no: 14, name: "splits", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => SplitContext }
+            { no: 14, name: "splits", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => SplitContext },
+            { no: 15, name: "created_at", kind: "message", T: () => Timestamp }
         ]);
     }
     create(value?: PartialMessage<Transaction>): Transaction {
@@ -3119,6 +3169,9 @@ class Transaction$Type extends MessageType<Transaction> {
                 case /* repeated prosper.v1.SplitContext splits */ 14:
                     message.splits.push(SplitContext.internalBinaryRead(reader, reader.uint32(), options));
                     break;
+                case /* google.protobuf.Timestamp created_at */ 15:
+                    message.createdAt = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.createdAt);
+                    break;
                 default:
                     let u = options.readUnknownField;
                     if (u === "throw")
@@ -3177,6 +3230,9 @@ class Transaction$Type extends MessageType<Transaction> {
         /* repeated prosper.v1.SplitContext splits = 14; */
         for (let i = 0; i < message.splits.length; i++)
             SplitContext.internalBinaryWrite(message.splits[i], writer.tag(14, WireType.LengthDelimited).fork(), options).join();
+        /* google.protobuf.Timestamp created_at = 15; */
+        if (message.createdAt)
+            Timestamp.internalBinaryWrite(message.createdAt, writer.tag(15, WireType.LengthDelimited).fork(), options).join();
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -3297,6 +3353,178 @@ class GetTransactionsResponse$Type extends MessageType<GetTransactionsResponse> 
  * @generated MessageType for protobuf message prosper.v1.GetTransactionsResponse
  */
 export const GetTransactionsResponse = new GetTransactionsResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class GetRecordedOpenBankingTransactionsRequest$Type extends MessageType<GetRecordedOpenBankingTransactionsRequest> {
+    constructor() {
+        super("prosper.v1.GetRecordedOpenBankingTransactionsRequest", [
+            { no: 1, name: "session_id", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+        ]);
+    }
+    create(value?: PartialMessage<GetRecordedOpenBankingTransactionsRequest>): GetRecordedOpenBankingTransactionsRequest {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.sessionId = "";
+        if (value !== undefined)
+            reflectionMergePartial<GetRecordedOpenBankingTransactionsRequest>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetRecordedOpenBankingTransactionsRequest): GetRecordedOpenBankingTransactionsRequest {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* string session_id */ 1:
+                    message.sessionId = reader.string();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetRecordedOpenBankingTransactionsRequest, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* string session_id = 1; */
+        if (message.sessionId !== "")
+            writer.tag(1, WireType.LengthDelimited).string(message.sessionId);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message prosper.v1.GetRecordedOpenBankingTransactionsRequest
+ */
+export const GetRecordedOpenBankingTransactionsRequest = new GetRecordedOpenBankingTransactionsRequest$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class GetRecordedOpenBankingTransactionsResponse$Type extends MessageType<GetRecordedOpenBankingTransactionsResponse> {
+    constructor() {
+        super("prosper.v1.GetRecordedOpenBankingTransactionsResponse", [
+            { no: 1, name: "transactions", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => OpenBankingTransaction }
+        ]);
+    }
+    create(value?: PartialMessage<GetRecordedOpenBankingTransactionsResponse>): GetRecordedOpenBankingTransactionsResponse {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.transactions = [];
+        if (value !== undefined)
+            reflectionMergePartial<GetRecordedOpenBankingTransactionsResponse>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: GetRecordedOpenBankingTransactionsResponse): GetRecordedOpenBankingTransactionsResponse {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* repeated prosper.v1.OpenBankingTransaction transactions */ 1:
+                    message.transactions.push(OpenBankingTransaction.internalBinaryRead(reader, reader.uint32(), options));
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: GetRecordedOpenBankingTransactionsResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* repeated prosper.v1.OpenBankingTransaction transactions = 1; */
+        for (let i = 0; i < message.transactions.length; i++)
+            OpenBankingTransaction.internalBinaryWrite(message.transactions[i], writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message prosper.v1.GetRecordedOpenBankingTransactionsResponse
+ */
+export const GetRecordedOpenBankingTransactionsResponse = new GetRecordedOpenBankingTransactionsResponse$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class OpenBankingTransaction$Type extends MessageType<OpenBankingTransaction> {
+    constructor() {
+        super("prosper.v1.OpenBankingTransaction", [
+            { no: 1, name: "transaction_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
+            { no: 2, name: "external_id", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 3, name: "timestamp", kind: "message", T: () => Timestamp },
+            { no: 4, name: "description", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 5, name: "signed_amount_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ }
+        ]);
+    }
+    create(value?: PartialMessage<OpenBankingTransaction>): OpenBankingTransaction {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.transactionId = 0;
+        message.externalId = "";
+        message.description = "";
+        message.signedAmountNanos = 0n;
+        if (value !== undefined)
+            reflectionMergePartial<OpenBankingTransaction>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: OpenBankingTransaction): OpenBankingTransaction {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* int32 transaction_id */ 1:
+                    message.transactionId = reader.int32();
+                    break;
+                case /* string external_id */ 2:
+                    message.externalId = reader.string();
+                    break;
+                case /* google.protobuf.Timestamp timestamp */ 3:
+                    message.timestamp = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.timestamp);
+                    break;
+                case /* string description */ 4:
+                    message.description = reader.string();
+                    break;
+                case /* int64 signed_amount_nanos */ 5:
+                    message.signedAmountNanos = reader.int64().toBigInt();
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: OpenBankingTransaction, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* int32 transaction_id = 1; */
+        if (message.transactionId !== 0)
+            writer.tag(1, WireType.Varint).int32(message.transactionId);
+        /* string external_id = 2; */
+        if (message.externalId !== "")
+            writer.tag(2, WireType.LengthDelimited).string(message.externalId);
+        /* google.protobuf.Timestamp timestamp = 3; */
+        if (message.timestamp)
+            Timestamp.internalBinaryWrite(message.timestamp, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* string description = 4; */
+        if (message.description !== "")
+            writer.tag(4, WireType.LengthDelimited).string(message.description);
+        /* int64 signed_amount_nanos = 5; */
+        if (message.signedAmountNanos !== 0n)
+            writer.tag(5, WireType.Varint).int64(message.signedAmountNanos);
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message prosper.v1.OpenBankingTransaction
+ */
+export const OpenBankingTransaction = new OpenBankingTransaction$Type();
 // @generated message type with reflection information, may provide speed optimized methods
 class ListAvailableCurrenciesRequest$Type extends MessageType<ListAvailableCurrenciesRequest> {
     constructor() {
@@ -5505,7 +5733,8 @@ export const LedgerService = new ServiceType("prosper.v1.LedgerService", [
     { name: "UpdateDisplaySettings", options: {}, I: UpdateDisplaySettingsRequest, O: UpdateDisplaySettingsResponse },
     { name: "Suggest", options: {}, I: SuggestRequest, O: SuggestResponse },
     { name: "IgnoreDraftOrigins", options: {}, I: IgnoreDraftOriginsRequest, O: IgnoreDraftOriginsResponse },
-    { name: "UnignoreDraftOrigins", options: {}, I: UnignoreDraftOriginsRequest, O: UnignoreDraftOriginsResponse }
+    { name: "UnignoreDraftOrigins", options: {}, I: UnignoreDraftOriginsRequest, O: UnignoreDraftOriginsResponse },
+    { name: "GetRecordedOpenBankingTransactions", options: {}, I: GetRecordedOpenBankingTransactionsRequest, O: GetRecordedOpenBankingTransactionsResponse }
 ]);
 /**
  * @generated ServiceType for protobuf service prosper.v1.AuthService

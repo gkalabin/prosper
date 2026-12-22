@@ -186,7 +186,18 @@ func transactionToProto(t *model.Transaction) (*prosperv1.Transaction, error) {
 		TripId:       t.TripID,
 		SupersedesId: t.SupersedesID,
 		IsVoid:       t.IsVoid,
+		CreatedAt:    timestamppb.New(t.CreatedAt),
 	}, nil
+}
+
+func openBankingTransactionToProto(transactionID int32, ob *model.OpenBankingTransaction) *prosperv1.OpenBankingTransaction {
+	return &prosperv1.OpenBankingTransaction{
+		TransactionId:     transactionID,
+		ExternalId:        ob.ExternalTransactionID,
+		Timestamp:         timestamppb.New(ob.Timestamp),
+		Description:       ob.Description,
+		SignedAmountNanos: ob.SignedAmountNanos,
+	}
 }
 
 func ledgerAccountToProto(a *model.LedgerAccount) (*prosperv1.LedgerAccount, error) {

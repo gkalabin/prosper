@@ -12,6 +12,7 @@ import {
 } from '@headlessui/react';
 import {
   ChartBarIcon,
+  ClockIcon,
   HomeIcon,
   ListBulletIcon,
   PaperAirplaneIcon,
@@ -26,6 +27,7 @@ const navigation: NavItem[] = [
   {name: 'Transactions', href: '/transactions', icon: ListBulletIcon},
   {name: 'Stats', href: '/stats/expense', icon: ChartBarIcon},
   {name: 'Trips', href: '/trips', icon: PaperAirplaneIcon},
+  {name: 'Changes', href: '/changes', icon: ClockIcon},
 ];
 
 export default function Header({login}: {login: string}) {
