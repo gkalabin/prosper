@@ -16,9 +16,9 @@ type OpenBankingStore interface {
 	StoredTransactions(ctx context.Context, userID int32) ([]model.AccountTransactions, error)
 }
 
-// OpenBankingSource proposes one observed draft per stored open-banking
+// OpenBankingSource proposes one observed suggestion per stored open-banking
 // transaction, combining each matching withdrawal+deposit pair into a
-// single transfer draft carrying both legs' origins.
+// single transfer suggestion carrying both legs' origins.
 type OpenBankingSource struct {
 	store OpenBankingStore
 }
@@ -48,7 +48,7 @@ func (l singleLeg) absoluteAmountNanos() int64 {
 	return l.signedAmountNanos
 }
 
-func (s *OpenBankingSource) Propose(ctx context.Context, userID int32) ([]*prosperv1.TransactionDraft, error) {
+func (s *OpenBankingSource) Propose(ctx context.Context, userID int32) ([]*prosperv1.Suggestion, error) {
 	accounts, err := s.store.StoredTransactions(ctx, userID)
 	if err != nil {
 		return nil, err
@@ -71,7 +71,7 @@ func (s *OpenBankingSource) Propose(ctx context.Context, userID int32) ([]*prosp
 		}
 	}
 	// The account order in the stored data is unspecified; sort so
-	// transfer pairing and the resulting drafts are deterministic.
+	// transfer pairing and the resulting suggestions are deterministic.
 	slices.SortFunc(legs, func(a, b singleLeg) int {
 		if c := b.timestamp.Compare(a.timestamp); c != 0 {
 			return c
@@ -79,48 +79,48 @@ func (s *OpenBankingSource) Propose(ctx context.Context, userID int32) ([]*prosp
 		return strings.Compare(a.externalTransactionID, b.externalTransactionID)
 	})
 	transfers, singles := pairTransfers(legs)
-	drafts := make([]*prosperv1.TransactionDraft, 0, len(transfers)+len(singles))
+	suggestions := make([]*prosperv1.Suggestion, 0, len(transfers)+len(singles))
 	for _, p := range transfers {
-		drafts = append(drafts, transferDraft(p))
+		suggestions = append(suggestions, transferSuggestion(p))
 	}
 	for _, l := range singles {
-		drafts = append(drafts, legDraft(l))
+		suggestions = append(suggestions, legSuggestion(l))
 	}
-	return drafts, nil
+	return suggestions, nil
 }
 
 func legOrigin(l singleLeg) *prosperv1.OriginKey {
 	return &prosperv1.OriginKey{Kind: OriginOpenBanking, Key: l.externalTransactionID}
 }
 
-// legDraft turns an unpaired open-banking transaction into an observed
-// draft. The feed is certain of its amount, account and timestamp, but
+// legSuggestion turns an unpaired open-banking transaction into an observed
+// suggestion. The feed is certain of its amount, account and timestamp, but
 // its raw description string is only weak evidence of the name the user
 // will record.
-func legDraft(l singleLeg) *prosperv1.TransactionDraft {
-	d := &prosperv1.TransactionDraft{Origins: []*prosperv1.OriginKey{legOrigin(l)}}
-	addTimestamp(&d.Timestamp, l.timestamp, confidenceObserved)
-	addMoney(&d.Amount, l.absoluteAmountNanos(), confidenceObserved)
+func legSuggestion(l singleLeg) *prosperv1.Suggestion {
+	s := &prosperv1.Suggestion{Origins: []*prosperv1.OriginKey{legOrigin(l)}}
+	addTimestamp(&s.Timestamp, l.timestamp, confidenceObserved)
+	addMoney(&s.Amount, l.absoluteAmountNanos(), confidenceObserved)
 	if l.isDeposit() {
-		addFormType(&d.FormType, prosperv1.FormType_FORM_TYPE_INCOME, confidenceObserved)
-		addID(&d.AccountToId, l.internalAccountID, confidenceObserved)
-		addString(&d.Payer, l.description, confidenceWeak)
+		addFormType(&s.FormType, prosperv1.FormType_FORM_TYPE_INCOME, confidenceObserved)
+		addID(&s.AccountToId, l.internalAccountID, confidenceObserved)
+		addString(&s.Payer, l.description, confidenceWeak)
 	} else {
-		addFormType(&d.FormType, prosperv1.FormType_FORM_TYPE_EXPENSE, confidenceObserved)
-		addID(&d.AccountFromId, l.internalAccountID, confidenceObserved)
-		addString(&d.Vendor, l.description, confidenceWeak)
+		addFormType(&s.FormType, prosperv1.FormType_FORM_TYPE_EXPENSE, confidenceObserved)
+		addID(&s.AccountFromId, l.internalAccountID, confidenceObserved)
+		addString(&s.Vendor, l.description, confidenceWeak)
 	}
-	return d
+	return s
 }
 
-func transferDraft(p transferPair) *prosperv1.TransactionDraft {
-	d := &prosperv1.TransactionDraft{Origins: []*prosperv1.OriginKey{legOrigin(p.withdrawal), legOrigin(p.deposit)}}
-	addFormType(&d.FormType, prosperv1.FormType_FORM_TYPE_TRANSFER, confidenceObserved)
-	addTimestamp(&d.Timestamp, p.withdrawal.timestamp, confidenceObserved)
-	addMoney(&d.Amount, p.withdrawal.absoluteAmountNanos(), confidenceObserved)
-	addMoney(&d.AmountReceived, p.deposit.absoluteAmountNanos(), confidenceObserved)
-	addID(&d.AccountFromId, p.withdrawal.internalAccountID, confidenceObserved)
-	addID(&d.AccountToId, p.deposit.internalAccountID, confidenceObserved)
-	addString(&d.Description, p.withdrawal.description, confidenceWeak)
-	return d
+func transferSuggestion(p transferPair) *prosperv1.Suggestion {
+	s := &prosperv1.Suggestion{Origins: []*prosperv1.OriginKey{legOrigin(p.withdrawal), legOrigin(p.deposit)}}
+	addFormType(&s.FormType, prosperv1.FormType_FORM_TYPE_TRANSFER, confidenceObserved)
+	addTimestamp(&s.Timestamp, p.withdrawal.timestamp, confidenceObserved)
+	addMoney(&s.Amount, p.withdrawal.absoluteAmountNanos(), confidenceObserved)
+	addMoney(&s.AmountReceived, p.deposit.absoluteAmountNanos(), confidenceObserved)
+	addID(&s.AccountFromId, p.withdrawal.internalAccountID, confidenceObserved)
+	addID(&s.AccountToId, p.deposit.internalAccountID, confidenceObserved)
+	addString(&s.Description, p.withdrawal.description, confidenceWeak)
+	return s
 }

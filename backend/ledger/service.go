@@ -55,15 +55,15 @@ func NewService(db *userdb.DB, rt RateTrigger, sr StockResolver, sp *suggest.Pip
 	}
 }
 
-// Suggest proposes transaction drafts for the events the suggestion
+// Suggest proposes transaction suggestions for the events the suggestion
 // pipeline knows about.
 func (s *Service) Suggest(ctx context.Context, _ *prosperv1.SuggestRequest) (*prosperv1.SuggestResponse, error) {
 	userID := auth.MustUserIDFromContext(ctx)
-	drafts, err := s.suggester.Suggest(ctx, userID)
+	suggestions, err := s.suggester.Suggest(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
-	return &prosperv1.SuggestResponse{Drafts: drafts}, nil
+	return &prosperv1.SuggestResponse{Suggestions: suggestions}, nil
 }
 
 // IgnoreDraftOrigins marks origins as ignored. Inserts an active=true

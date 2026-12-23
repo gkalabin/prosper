@@ -27,88 +27,88 @@ func bankTx(externalID string, ts time.Time, description string, signedAmountNan
 	}
 }
 
-func draftsFor(t *testing.T, accounts ...model.AccountTransactions) []*prosperv1.TransactionDraft {
+func suggestionsFor(t *testing.T, accounts ...model.AccountTransactions) []*prosperv1.Suggestion {
 	t.Helper()
 	src := NewOpenBankingSource(&fakeBank{accounts: accounts})
-	drafts, err := src.Propose(context.Background(), 1)
+	suggestions, err := src.Propose(context.Background(), 1)
 	if err != nil {
 		t.Fatalf("Propose() error: %v", err)
 	}
-	return drafts
+	return suggestions
 }
 
-func TestOpenBankingWithdrawalDraft(t *testing.T) {
+func TestOpenBankingWithdrawalSuggestion(t *testing.T) {
 	ts := day(0)
-	drafts := draftsFor(t, model.AccountTransactions{
+	suggestions := suggestionsFor(t, model.AccountTransactions{
 		InternalAccountID: bankAccountChecking,
 		Transactions:      []model.OpenBankingTransaction{bankTx("w1", ts, "ZETTLE *STARBU", -4_500_000_000)},
 	})
-	if len(drafts) != 1 {
-		t.Fatalf("got %d drafts, want 1", len(drafts))
+	if len(suggestions) != 1 {
+		t.Fatalf("got %d suggestions, want 1", len(suggestions))
 	}
-	d := drafts[0]
-	if len(d.Origins) != 1 || d.Origins[0].Key != "w1" {
-		t.Errorf("draft origins = %v", d.Origins)
+	s := suggestions[0]
+	if len(s.Origins) != 1 || s.Origins[0].Key != "w1" {
+		t.Errorf("suggestion origins = %v", s.Origins)
 	}
-	if ft, _ := top(d.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_EXPENSE {
+	if ft, _ := top(s.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_EXPENSE {
 		t.Errorf("form type = %v, want EXPENSE", ft.GetValue())
 	}
-	if a, _ := top(d.Amount); a.GetValueNanos() != 4_500_000_000 {
+	if a, _ := top(s.Amount); a.GetValueNanos() != 4_500_000_000 {
 		t.Errorf("amount = %d, want absolute value", a.GetValueNanos())
 	}
-	if acc, _ := top(d.AccountFromId); acc.GetValue() != bankAccountChecking {
+	if acc, _ := top(s.AccountFromId); acc.GetValue() != bankAccountChecking {
 		t.Errorf("account = %d, want %d", acc.GetValue(), bankAccountChecking)
 	}
-	if v, _ := top(d.Vendor); v.GetValue() != "ZETTLE *STARBU" {
+	if v, _ := top(s.Vendor); v.GetValue() != "ZETTLE *STARBU" {
 		t.Errorf("vendor = %q, want the raw string", v.GetValue())
 	}
-	if v := d.Vendor[0]; v.Confidence != confidenceWeak {
+	if v := s.Vendor[0]; v.Confidence != confidenceWeak {
 		t.Errorf("raw vendor confidence = %d, want %d", v.Confidence, confidenceWeak)
 	}
-	if len(d.Payer) != 0 {
-		t.Errorf("withdrawal proposed a payer: %v", d.Payer)
+	if len(s.Payer) != 0 {
+		t.Errorf("withdrawal proposed a payer: %v", s.Payer)
 	}
 }
 
-func TestOpenBankingDepositDraft(t *testing.T) {
-	drafts := draftsFor(t, model.AccountTransactions{
+func TestOpenBankingDepositSuggestion(t *testing.T) {
+	suggestions := suggestionsFor(t, model.AccountTransactions{
 		InternalAccountID: bankAccountChecking,
 		Transactions:      []model.OpenBankingTransaction{bankTx("d1", day(0), "ACME PAYROLL", 7_000_000_000)},
 	})
-	d := drafts[0]
-	if ft, _ := top(d.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_INCOME {
+	s := suggestions[0]
+	if ft, _ := top(s.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_INCOME {
 		t.Errorf("form type = %v, want INCOME", ft.GetValue())
 	}
-	if acc, _ := top(d.AccountToId); acc.GetValue() != bankAccountChecking {
+	if acc, _ := top(s.AccountToId); acc.GetValue() != bankAccountChecking {
 		t.Errorf("receiving account = %d, want %d", acc.GetValue(), bankAccountChecking)
 	}
-	if len(d.AccountFromId) != 0 {
-		t.Errorf("deposit proposed a deducted-from account: %v", d.AccountFromId)
+	if len(s.AccountFromId) != 0 {
+		t.Errorf("deposit proposed a deducted-from account: %v", s.AccountFromId)
 	}
-	if p, _ := top(d.Payer); p.GetValue() != "ACME PAYROLL" {
+	if p, _ := top(s.Payer); p.GetValue() != "ACME PAYROLL" {
 		t.Errorf("payer = %q, want the raw string", p.GetValue())
 	}
-	if len(d.Vendor) != 0 {
-		t.Errorf("deposit proposed a vendor: %v", d.Vendor)
+	if len(s.Vendor) != 0 {
+		t.Errorf("deposit proposed a vendor: %v", s.Vendor)
 	}
 }
 
 func TestOpenBankingSkipsMalformedTransactions(t *testing.T) {
-	drafts := draftsFor(t, model.AccountTransactions{
+	suggestions := suggestionsFor(t, model.AccountTransactions{
 		InternalAccountID: bankAccountChecking,
 		Transactions: []model.OpenBankingTransaction{
 			bankTx("zero", day(0), "zero amount", 0),
 			bankTx("ok", day(0), "fine", -100),
 		},
 	})
-	if len(drafts) != 1 || drafts[0].Origins[0].Key != "ok" {
-		t.Errorf("got %d drafts, want only the well-formed one", len(drafts))
+	if len(suggestions) != 1 || suggestions[0].Origins[0].Key != "ok" {
+		t.Errorf("got %d suggestions, want only the well-formed one", len(suggestions))
 	}
 }
 
 func TestOpenBankingPairsTransfer(t *testing.T) {
 	withdrawalTime := day(0)
-	drafts := draftsFor(t,
+	suggestions := suggestionsFor(t,
 		model.AccountTransactions{
 			InternalAccountID: bankAccountChecking,
 			Transactions:      []model.OpenBankingTransaction{bankTx("w1", withdrawalTime, "To savings", -100_000_000_000)},
@@ -118,26 +118,26 @@ func TestOpenBankingPairsTransfer(t *testing.T) {
 			Transactions:      []model.OpenBankingTransaction{bankTx("d1", withdrawalTime.Add(30*time.Minute), "From checking", 100_000_000_000)},
 		},
 	)
-	if len(drafts) != 1 {
-		t.Fatalf("got %d drafts, want one transfer", len(drafts))
+	if len(suggestions) != 1 {
+		t.Fatalf("got %d suggestions, want one transfer", len(suggestions))
 	}
-	d := drafts[0]
-	if ft, _ := top(d.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_TRANSFER {
+	s := suggestions[0]
+	if ft, _ := top(s.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_TRANSFER {
 		t.Fatalf("form type = %v, want TRANSFER", ft.GetValue())
 	}
-	if len(d.Origins) != 2 || d.Origins[0].Key != "w1" || d.Origins[1].Key != "d1" {
-		t.Errorf("transfer origins = %v, want withdrawal then deposit", d.Origins)
+	if len(s.Origins) != 2 || s.Origins[0].Key != "w1" || s.Origins[1].Key != "d1" {
+		t.Errorf("transfer origins = %v, want withdrawal then deposit", s.Origins)
 	}
-	if from, _ := top(d.AccountFromId); from.GetValue() != bankAccountChecking {
+	if from, _ := top(s.AccountFromId); from.GetValue() != bankAccountChecking {
 		t.Errorf("from account = %d, want %d", from.GetValue(), bankAccountChecking)
 	}
-	if to, _ := top(d.AccountToId); to.GetValue() != bankAccountSavings {
+	if to, _ := top(s.AccountToId); to.GetValue() != bankAccountSavings {
 		t.Errorf("to account = %d, want %d", to.GetValue(), bankAccountSavings)
 	}
-	if ts, _ := top(d.Timestamp); !ts.Value.AsTime().Equal(withdrawalTime) {
+	if ts, _ := top(s.Timestamp); !ts.Value.AsTime().Equal(withdrawalTime) {
 		t.Errorf("timestamp = %v, want the withdrawal's %v", ts.Value.AsTime(), withdrawalTime)
 	}
-	if desc, _ := top(d.Description); desc.GetValue() != "To savings" {
+	if desc, _ := top(s.Description); desc.GetValue() != "To savings" {
 		t.Errorf("description = %q, want the withdrawal's raw string", desc.GetValue())
 	}
 }

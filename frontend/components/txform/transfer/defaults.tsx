@@ -7,14 +7,14 @@ import {Category} from '@/lib/model/Category';
 import {Tag} from '@/lib/model/Tag';
 import {transactionTags} from '@/lib/model/transaction/Transaction';
 import {Transfer} from '@/lib/model/transaction/Transfer';
-import {TransactionDraft} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {winnerId, winnerMoneyDollar} from '@/lib/txsuggestions/candidate';
 import {
-  draftAmount,
-  draftDescription,
-  draftTagNames,
-  draftTimestamp,
-} from '@/lib/model/transaction/TransactionDraft';
+  suggestionAmount,
+  suggestionDescription,
+  suggestionTagNames,
+  suggestionTimestamp,
+} from '@/lib/model/transaction/Suggestion';
 import {nanosToDollar} from '@/lib/util/util';
 
 export function expenseToTransfer({
@@ -54,35 +54,35 @@ export function incomeToTransfer({
   };
 }
 
-// transferFromDraft maps a resolved draft's fields into the transfer
+// transferFromSuggestion maps a resolved suggestion's fields into the transfer
 // form values; unset fields keep the form's plain defaults.
-export function transferFromDraft({
-  draft,
+export function transferFromSuggestion({
+  suggestion,
   categories,
   bankAccounts,
 }: {
-  draft: TransactionDraft;
+  suggestion: Suggestion;
   categories: Category[];
   bankAccounts: BankAccount[];
 }): TransferFormSchema {
   assert(categories.length > 0);
   assert(bankAccounts.length > 0);
-  const amountSent = draftAmount(draft).dollar();
+  const amountSent = suggestionAmount(suggestion).dollar();
   const values: TransferFormSchema = {
-    timestamp: draftTimestamp(draft),
+    timestamp: suggestionTimestamp(suggestion),
     amountSent,
-    amountReceived: winnerMoneyDollar(draft.amountReceived, amountSent),
-    description: draftDescription(draft),
-    categoryId: winnerId(draft.categoryId, categories[0].id),
+    amountReceived: winnerMoneyDollar(suggestion.amountReceived, amountSent),
+    description: suggestionDescription(suggestion),
+    categoryId: winnerId(suggestion.categoryId, categories[0].id),
     fromAccountId: winnerId(
-      draft.accountFromId,
+      suggestion.accountFromId,
       firstVisibleAccountId(bankAccounts)
     ),
     toAccountId: winnerId(
-      draft.accountToId,
+      suggestion.accountToId,
       firstVisibleAccountId(bankAccounts)
     ),
-    tagNames: draftTagNames(draft),
+    tagNames: suggestionTagNames(suggestion),
   };
   return values;
 }

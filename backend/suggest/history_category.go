@@ -10,34 +10,34 @@ import (
 	"prosper/sliceutil"
 )
 
-// proposeExpenseCategories proposes the categories most frequently recorded for expenses like this draft.
-func (h *history) proposeExpenseCategories(d *prosperv1.TransactionDraft) {
-	vendor, _ := top(d.Vendor)
-	h.proposeCategories(d, prosperv1.FormType_FORM_TYPE_EXPENSE, vendor.GetValue())
+// proposeExpenseCategories proposes the categories most frequently recorded for expenses like this suggestion.
+func (h *history) proposeExpenseCategories(s *prosperv1.Suggestion) {
+	vendor, _ := top(s.Vendor)
+	h.proposeCategories(s, prosperv1.FormType_FORM_TYPE_EXPENSE, vendor.GetValue())
 }
 
-// proposeIncomeCategories proposes the categories most frequently recorded for incomes like this draft.
-func (h *history) proposeIncomeCategories(d *prosperv1.TransactionDraft) {
-	payer, _ := top(d.Payer)
-	h.proposeCategories(d, prosperv1.FormType_FORM_TYPE_INCOME, payer.GetValue())
+// proposeIncomeCategories proposes the categories most frequently recorded for incomes like this suggestion.
+func (h *history) proposeIncomeCategories(s *prosperv1.Suggestion) {
+	payer, _ := top(s.Payer)
+	h.proposeCategories(s, prosperv1.FormType_FORM_TYPE_INCOME, payer.GetValue())
 }
 
 // proposeTransferCategories proposes the categories most frequently recorded for recent transfers.
-func (h *history) proposeTransferCategories(d *prosperv1.TransactionDraft) {
-	h.proposeCategories(d, prosperv1.FormType_FORM_TYPE_TRANSFER, "")
+func (h *history) proposeTransferCategories(s *prosperv1.Suggestion) {
+	h.proposeCategories(s, prosperv1.FormType_FORM_TYPE_TRANSFER, "")
 }
 
 // proposeCategories proposes the categories the user most frequently
-// records for transactions like the draft: same form type, preferring
+// records for transactions like the suggestion: same form type, preferring
 // those recently recorded under the same name.
-func (h *history) proposeCategories(d *prosperv1.TransactionDraft, form prosperv1.FormType, name string) {
+func (h *history) proposeCategories(s *prosperv1.Suggestion, form prosperv1.FormType, name string) {
 	for _, categoryID := range h.topCategories(form, name, topCategoriesWant) {
-		addID(&d.CategoryId, categoryID, confidenceLearned)
+		addID(&s.CategoryId, categoryID, confidenceLearned)
 	}
 }
 
 // proposeRepaymentCategories proposes the categories the user records debt repayments under.
-func (h *history) proposeRepaymentCategories(d *prosperv1.TransactionDraft) {
+func (h *history) proposeRepaymentCategories(s *prosperv1.Suggestion) {
 	var ids []int32
 	for _, link := range h.snap.Links {
 		if link.LinkType != model.LinkDebtSettling {
@@ -54,7 +54,7 @@ func (h *history) proposeRepaymentCategories(d *prosperv1.TransactionDraft) {
 		categories = categories[:topCategoriesWant]
 	}
 	for _, id := range categories {
-		addID(&d.RepaymentCategoryId, id, confidenceLearned)
+		addID(&s.RepaymentCategoryId, id, confidenceLearned)
 	}
 }
 

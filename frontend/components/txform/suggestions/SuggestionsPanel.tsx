@@ -5,28 +5,25 @@ import {SuggestionRow} from '@/components/txform/suggestions/SuggestionRow';
 import {Button} from '@/components/ui/button';
 import {TextButton} from '@/components/ui/text-button';
 import {ChevronUpIcon} from '@heroicons/react/24/outline';
-import {
-  SuggestResponse,
-  TransactionDraft,
-} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {Suggestion, SuggestResponse} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {AccountFetchMetadata} from '@/lib/grpc/gen/prosper/v1/openbanking';
 import {useDisplayBankAccounts} from '@/lib/model/AppDataModel';
 import {BankAccount} from '@/lib/model/BankAccount';
 import {
-  draftKey,
-  draftTimestamp,
-  groupDraftsByAccountId,
+  groupSuggestionsByAccountId,
   isRecorded,
   sameEvent,
-} from '@/lib/model/transaction/TransactionDraft';
+  suggestionKey,
+  suggestionTimestamp,
+} from '@/lib/model/transaction/Suggestion';
 import {useOpenBankingFetchMetadata} from '@/lib/openbanking/context';
 import {Dispatch, ReactNode, SetStateAction, useMemo, useState} from 'react';
 import useSWR, {mutate} from 'swr';
 
 const SUGGESTIONS_PAGE_SIZE = 5;
 
-// useSuggestedDrafts loads the transaction drafts the backend proposes.
-function useSuggestedDrafts() {
+// useSuggestions loads the transaction suggestions the backend proposes.
+function useSuggestions() {
   const fetcher = (url: string) =>
     fetch(url)
       .then(r => r.json())
@@ -36,23 +33,23 @@ function useSuggestedDrafts() {
     fetcher,
     {revalidateOnFocus: false, revalidateOnReconnect: false}
   );
-  return {drafts: data?.drafts, isLoading, isError: !!error};
+  return {suggestions: data?.suggestions, isLoading, isError: !!error};
 }
 
 export function SuggestionsPanel({
-  activeDraft,
-  setActiveDraft,
+  activeSuggestion,
+  setActiveSuggestion,
   collapsed,
   setCollapsed,
   disabled,
 }: {
-  activeDraft: TransactionDraft | null;
-  setActiveDraft: (draft: TransactionDraft) => void;
+  activeSuggestion: Suggestion | null;
+  setActiveSuggestion: (suggestion: Suggestion) => void;
   collapsed: boolean;
   setCollapsed: (collapsed: boolean) => void;
   disabled: boolean;
 }) {
-  const {drafts, isError, isLoading} = useSuggestedDrafts();
+  const {suggestions, isError, isLoading} = useSuggestions();
   // The active account and the number of listed suggestions live here so that
   // collapsing the panel keeps the user's place.
   const [activeAccountId, setActiveAccountId] = useState<number | null>(null);
@@ -71,14 +68,14 @@ export function SuggestionsPanel({
       </PanelWrapper>
     );
   }
-  if (!drafts?.length) {
+  if (!suggestions?.length) {
     return null;
   }
-  if (collapsed && activeDraft) {
+  if (collapsed && activeSuggestion) {
     return (
       <PanelWrapper>
         <CollapsedSummary
-          draft={activeDraft}
+          suggestion={activeSuggestion}
           onChange={() => setCollapsed(false)}
           disabled={disabled}
         />
@@ -87,9 +84,9 @@ export function SuggestionsPanel({
   }
   return (
     <ExpandedPanel
-      drafts={drafts}
-      activeDraft={activeDraft}
-      setActiveDraft={setActiveDraft}
+      suggestions={suggestions}
+      activeSuggestion={activeSuggestion}
+      setActiveSuggestion={setActiveSuggestion}
       onCollapse={() => setCollapsed(true)}
       activeAccountId={activeAccountId}
       setActiveAccountId={setActiveAccountId}
@@ -101,9 +98,9 @@ export function SuggestionsPanel({
 }
 
 function ExpandedPanel({
-  drafts,
-  activeDraft,
-  setActiveDraft,
+  suggestions,
+  activeSuggestion,
+  setActiveSuggestion,
   onCollapse,
   activeAccountId,
   setActiveAccountId,
@@ -111,9 +108,9 @@ function ExpandedPanel({
   setLimit,
   disabled,
 }: {
-  drafts: TransactionDraft[];
-  activeDraft: TransactionDraft | null;
-  setActiveDraft: (draft: TransactionDraft) => void;
+  suggestions: Suggestion[];
+  activeSuggestion: Suggestion | null;
+  setActiveSuggestion: (suggestion: Suggestion) => void;
   onCollapse: () => void;
   activeAccountId: number | null;
   setActiveAccountId: (accountId: number) => void;
@@ -123,25 +120,25 @@ function ExpandedPanel({
 }) {
   const {metadataByAccount} = useOpenBankingFetchMetadata();
   const bankAccounts = useDisplayBankAccounts();
-  const draftsByAccountId = useMemo(
-    () => groupDraftsByAccountId(drafts),
-    [drafts]
+  const suggestionsByAccountId = useMemo(
+    () => groupSuggestionsByAccountId(suggestions),
+    [suggestions]
   );
   const accountsWithData = useMemo(
-    () => bankAccounts.filter(a => draftsByAccountId.get(a.id)?.length),
-    [bankAccounts, draftsByAccountId]
+    () => bankAccounts.filter(a => suggestionsByAccountId.get(a.id)?.length),
+    [bankAccounts, suggestionsByAccountId]
   );
   const pendingCountByAccount = useMemo(
     () =>
       new Map(
         accountsWithData.map(a => [
           a.id,
-          (draftsByAccountId.get(a.id) ?? []).filter(
-            d => !isRecorded(d) && !d.ignored
+          (suggestionsByAccountId.get(a.id) ?? []).filter(
+            s => !isRecorded(s) && !s.ignored
           ).length,
         ])
       ),
-    [accountsWithData, draftsByAccountId]
+    [accountsWithData, suggestionsByAccountId]
   );
   if (!accountsWithData.length) {
     // Can happen for archived accounts.
@@ -158,7 +155,7 @@ function ExpandedPanel({
             Tap one to prefill the form below
           </p>
         </div>
-        {activeDraft && (
+        {activeSuggestion && (
           <TextButton
             className="flex-none text-sm"
             type="button"
@@ -179,9 +176,9 @@ function ExpandedPanel({
         disabled={disabled}
       />
       <SuggestionsList
-        items={draftsByAccountId.get(activeAccount.id) ?? []}
-        activeDraft={activeDraft}
-        setActiveDraft={setActiveDraft}
+        items={suggestionsByAccountId.get(activeAccount.id) ?? []}
+        activeSuggestion={activeSuggestion}
+        setActiveSuggestion={setActiveSuggestion}
         bankAccount={activeAccount}
         limit={limit}
         setLimit={setLimit}
@@ -202,16 +199,16 @@ function PanelWrapper({children}: {children: ReactNode}) {
 
 function SuggestionsList({
   items,
-  activeDraft,
-  setActiveDraft,
+  activeSuggestion,
+  setActiveSuggestion,
   bankAccount,
   limit,
   setLimit,
   disabled,
 }: {
-  items: TransactionDraft[];
-  activeDraft: TransactionDraft | null;
-  setActiveDraft: (draft: TransactionDraft) => void;
+  items: Suggestion[];
+  activeSuggestion: Suggestion | null;
+  setActiveSuggestion: (suggestion: Suggestion) => void;
   bankAccount: BankAccount;
   limit: number;
   setLimit: Dispatch<SetStateAction<number>>;
@@ -220,20 +217,23 @@ function SuggestionsList({
   const sorted = useMemo(
     () =>
       [...items].sort(
-        (a, b) => draftTimestamp(b).getTime() - draftTimestamp(a).getTime()
+        (a, b) =>
+          suggestionTimestamp(b).getTime() - suggestionTimestamp(a).getTime()
       ),
     [items]
   );
   const shown = sorted.slice(0, limit);
   return (
     <div className="divide-y divide-border overflow-hidden rounded-2xl border border-input bg-card">
-      {shown.map(draft => (
+      {shown.map(suggestion => (
         <SuggestionRow
-          key={draftKey(draft)}
-          draft={draft}
-          isActive={!!activeDraft && sameEvent(draft, activeDraft)}
+          key={suggestionKey(suggestion)}
+          suggestion={suggestion}
+          isActive={
+            !!activeSuggestion && sameEvent(suggestion, activeSuggestion)
+          }
           bankAccount={bankAccount}
-          onClick={setActiveDraft}
+          onClick={setActiveSuggestion}
           disabled={disabled}
         />
       ))}

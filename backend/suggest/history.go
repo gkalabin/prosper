@@ -28,10 +28,10 @@ func NewHistoryEnricher() *HistoryEnricher {
 	return &HistoryEnricher{}
 }
 
-func (h *HistoryEnricher) Enrich(snap *snapshot.Ledger, drafts []*prosperv1.TransactionDraft) error {
+func (h *HistoryEnricher) Enrich(snap *snapshot.Ledger, suggestions []*prosperv1.Suggestion) error {
 	hist := newHistory(snap, time.Now())
-	for _, d := range drafts {
-		hist.enrich(d)
+	for _, s := range suggestions {
+		hist.enrich(s)
 	}
 	return nil
 }
@@ -88,40 +88,40 @@ func newHistory(snap *snapshot.Ledger, now time.Time) *history {
 	return h
 }
 
-func (h *history) enrich(d *prosperv1.TransactionDraft) {
+func (h *history) enrich(s *prosperv1.Suggestion) {
 	formType := prosperv1.FormType_FORM_TYPE_EXPENSE
-	if c, ok := top(d.FormType); ok {
+	if c, ok := top(s.FormType); ok {
 		formType = c.Value
 	}
 	switch formType {
 	case prosperv1.FormType_FORM_TYPE_EXPENSE:
-		h.enrichExpense(d)
+		h.enrichExpense(s)
 	case prosperv1.FormType_FORM_TYPE_INCOME:
-		h.enrichIncome(d)
+		h.enrichIncome(s)
 	case prosperv1.FormType_FORM_TYPE_TRANSFER:
-		h.enrichTransfer(d)
+		h.enrichTransfer(s)
 	}
 }
 
-func (h *history) enrichExpense(d *prosperv1.TransactionDraft) {
-	h.proposeRecordedName(d, &d.Vendor)
-	h.proposeExpenseCategories(d)
-	h.proposeExpenseTags(d)
-	h.proposeSharing(d, d.AccountFromId)
-	h.proposeThirdPartyPayer(d)
-	h.proposeRepaymentCategories(d)
+func (h *history) enrichExpense(s *prosperv1.Suggestion) {
+	h.proposeRecordedName(s, &s.Vendor)
+	h.proposeExpenseCategories(s)
+	h.proposeExpenseTags(s)
+	h.proposeSharing(s, s.AccountFromId)
+	h.proposeThirdPartyPayer(s)
+	h.proposeRepaymentCategories(s)
 }
 
-func (h *history) enrichIncome(d *prosperv1.TransactionDraft) {
-	h.proposeRecordedName(d, &d.Payer)
-	h.proposeIncomeCategories(d)
-	h.proposeIncomeTags(d)
-	h.proposeSharing(d, d.AccountToId)
+func (h *history) enrichIncome(s *prosperv1.Suggestion) {
+	h.proposeRecordedName(s, &s.Payer)
+	h.proposeIncomeCategories(s)
+	h.proposeIncomeTags(s)
+	h.proposeSharing(s, s.AccountToId)
 }
 
-func (h *history) enrichTransfer(d *prosperv1.TransactionDraft) {
-	h.proposeRecordedName(d, &d.Description)
-	h.proposeTransferCategories(d)
+func (h *history) enrichTransfer(s *prosperv1.Suggestion) {
+	h.proposeRecordedName(s, &s.Description)
+	h.proposeTransferCategories(s)
 }
 
 // recordedNamesByRawDescription learns which name the user records each

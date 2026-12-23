@@ -1,4 +1,4 @@
-import {useDraft} from '@/components/txform/DraftContext';
+import {useSuggestion} from '@/components/txform/SuggestionContext';
 import {TransactionFormSchema} from '@/components/txform/types';
 import {useCoreDataContext} from '@/lib/context/CoreDataContext';
 import {useDisplayCurrency} from '@/lib/context/DisplaySettingsContext';
@@ -18,26 +18,30 @@ export function useSharingTypeActions() {
   const {setValue, getValues} = useFormContext<TransactionFormSchema>();
   const displayCurrency = useDisplayCurrency();
   const {bankAccounts} = useCoreDataContext();
-  const draft = useDraft();
+  const suggestion = useSuggestion();
   const categoryId = getValues('expense.categoryId');
 
   const setPaidOther = () => {
-    const amountNanos = draft ? winnerMoneyNanos(draft.amount) : undefined;
-    const accountId = draft ? winnerId(draft.accountFromId) : undefined;
-    if (draft && amountNanos !== undefined && accountId) {
-      // The user has a draft selected, which normally means an open banking transaction linked to one of their accounts.
-      // At the same time, they say that the expense was paid by someone else. This likely means that the draft is
+    const amountNanos = suggestion
+      ? winnerMoneyNanos(suggestion.amount)
+      : undefined;
+    const accountId = suggestion
+      ? winnerId(suggestion.accountFromId)
+      : undefined;
+    if (suggestion && amountNanos !== undefined && accountId) {
+      // The user has a suggestion selected, which normally means an open banking transaction linked to one of their accounts.
+      // At the same time, they say that the expense was paid by someone else. This likely means that the suggestion is
       // the repayment for the original transaction made by someone else, so fill the form using this assumption.
       setValue('expense.sharingType', SharingType.PAID_OTHER_REPAID);
       setValue(
         'expense.currency',
         currencyCodeForAccount(accountId, bankAccounts)
       );
-      // The draft is for repayment, we assume the user repaid the half of the full amount paid by the original payer.
+      // The suggestion is for repayment, we assume the user repaid the half of the full amount paid by the original payer.
       setValue('expense.amount', nanosToDollar(amountNanos * 2n));
       setValue('expense.ownShareAmount', nanosToDollar(amountNanos));
       setValue('expense.repayment.accountId', accountId);
-      const timestamp = winnerTimestamp(draft.timestamp);
+      const timestamp = winnerTimestamp(suggestion.timestamp);
       if (timestamp) {
         setValue('expense.repayment.timestamp', timestampToDate(timestamp));
       }
@@ -48,7 +52,7 @@ export function useSharingTypeActions() {
     }
     setValue(
       'expense.payer',
-      (draft ? winnerString(draft.payer) : undefined) ?? ''
+      (suggestion ? winnerString(suggestion.payer) : undefined) ?? ''
     );
   };
 
@@ -90,7 +94,7 @@ export function useSharingTypeActions() {
       setValue('expense.sharingType', SharingType.PAID_SELF_SHARED);
       setValue(
         'expense.companion',
-        (draft ? winnerString(draft.companion) : undefined) ?? ''
+        (suggestion ? winnerString(suggestion.companion) : undefined) ?? ''
       );
     }
   };

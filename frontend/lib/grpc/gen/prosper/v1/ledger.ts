@@ -1028,9 +1028,9 @@ export interface SuggestRequest {
  */
 export interface SuggestResponse {
     /**
-     * @generated from protobuf field: repeated prosper.v1.TransactionDraft drafts = 1
+     * @generated from protobuf field: repeated prosper.v1.Suggestion suggestions = 1
      */
-    drafts: TransactionDraft[];
+    suggestions: Suggestion[];
 }
 /**
  * @generated from protobuf message prosper.v1.IgnoreDraftOriginsRequest
@@ -1195,13 +1195,13 @@ export interface SharingTypeCandidate {
     value: SharingType;
 }
 /**
- * TransactionDraft is a proposed transaction. Every editable form field
+ * Suggestion is a proposed transaction. Every editable form field
  * is the list of candidate values proposed for it; an empty list means
  * the field is unset.
  *
- * @generated from protobuf message prosper.v1.TransactionDraft
+ * @generated from protobuf message prosper.v1.Suggestion
  */
-export interface TransactionDraft {
+export interface Suggestion {
     /**
      * Events this draft describes.
      *
@@ -4790,12 +4790,12 @@ export const SuggestRequest = new SuggestRequest$Type();
 class SuggestResponse$Type extends MessageType<SuggestResponse> {
     constructor() {
         super("prosper.v1.SuggestResponse", [
-            { no: 1, name: "drafts", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => TransactionDraft }
+            { no: 1, name: "suggestions", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => Suggestion }
         ]);
     }
     create(value?: PartialMessage<SuggestResponse>): SuggestResponse {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.drafts = [];
+        message.suggestions = [];
         if (value !== undefined)
             reflectionMergePartial<SuggestResponse>(this, message, value);
         return message;
@@ -4805,8 +4805,8 @@ class SuggestResponse$Type extends MessageType<SuggestResponse> {
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
             switch (fieldNo) {
-                case /* repeated prosper.v1.TransactionDraft drafts */ 1:
-                    message.drafts.push(TransactionDraft.internalBinaryRead(reader, reader.uint32(), options));
+                case /* repeated prosper.v1.Suggestion suggestions */ 1:
+                    message.suggestions.push(Suggestion.internalBinaryRead(reader, reader.uint32(), options));
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -4820,9 +4820,9 @@ class SuggestResponse$Type extends MessageType<SuggestResponse> {
         return message;
     }
     internalBinaryWrite(message: SuggestResponse, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* repeated prosper.v1.TransactionDraft drafts = 1; */
-        for (let i = 0; i < message.drafts.length; i++)
-            TransactionDraft.internalBinaryWrite(message.drafts[i], writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        /* repeated prosper.v1.Suggestion suggestions = 1; */
+        for (let i = 0; i < message.suggestions.length; i++)
+            Suggestion.internalBinaryWrite(message.suggestions[i], writer.tag(1, WireType.LengthDelimited).fork(), options).join();
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -5505,9 +5505,9 @@ class SharingTypeCandidate$Type extends MessageType<SharingTypeCandidate> {
  */
 export const SharingTypeCandidate = new SharingTypeCandidate$Type();
 // @generated message type with reflection information, may provide speed optimized methods
-class TransactionDraft$Type extends MessageType<TransactionDraft> {
+class Suggestion$Type extends MessageType<Suggestion> {
     constructor() {
-        super("prosper.v1.TransactionDraft", [
+        super("prosper.v1.Suggestion", [
             { no: 1, name: "origins", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => OriginKey },
             { no: 2, name: "recorded_transaction_ids", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 5 /*ScalarType.INT32*/ },
             { no: 3, name: "form_type", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => FormTypeCandidate },
@@ -5531,7 +5531,7 @@ class TransactionDraft$Type extends MessageType<TransactionDraft> {
             { no: 21, name: "ignored", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
-    create(value?: PartialMessage<TransactionDraft>): TransactionDraft {
+    create(value?: PartialMessage<Suggestion>): Suggestion {
         const message = globalThis.Object.create((this.messagePrototype!));
         message.origins = [];
         message.recordedTransactionIds = [];
@@ -5555,10 +5555,10 @@ class TransactionDraft$Type extends MessageType<TransactionDraft> {
         message.parentTransactionId = [];
         message.ignored = false;
         if (value !== undefined)
-            reflectionMergePartial<TransactionDraft>(this, message, value);
+            reflectionMergePartial<Suggestion>(this, message, value);
         return message;
     }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: TransactionDraft): TransactionDraft {
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: Suggestion): Suggestion {
         let message = target ?? this.create(), end = reader.pos + length;
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
@@ -5641,7 +5641,7 @@ class TransactionDraft$Type extends MessageType<TransactionDraft> {
         }
         return message;
     }
-    internalBinaryWrite(message: TransactionDraft, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+    internalBinaryWrite(message: Suggestion, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
         /* repeated prosper.v1.OriginKey origins = 1; */
         for (let i = 0; i < message.origins.length; i++)
             OriginKey.internalBinaryWrite(message.origins[i], writer.tag(1, WireType.LengthDelimited).fork(), options).join();
@@ -5716,9 +5716,9 @@ class TransactionDraft$Type extends MessageType<TransactionDraft> {
     }
 }
 /**
- * @generated MessageType for protobuf message prosper.v1.TransactionDraft
+ * @generated MessageType for protobuf message prosper.v1.Suggestion
  */
-export const TransactionDraft = new TransactionDraft$Type();
+export const Suggestion = new Suggestion$Type();
 /**
  * @generated ServiceType for protobuf service prosper.v1.LedgerService
  */

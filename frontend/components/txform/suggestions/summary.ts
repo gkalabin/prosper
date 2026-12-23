@@ -1,26 +1,26 @@
-import {FormType, TransactionDraft} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {FormType, Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {Bank, BankAccount, fullAccountName} from '@/lib/model/BankAccount';
 import {
   Transaction,
   otherPartyNameOrNull,
 } from '@/lib/model/transaction/Transaction';
-import {draftFormType} from '@/lib/model/transaction/TransactionDraft';
+import {suggestionFormType} from '@/lib/model/transaction/Suggestion';
 import {
   incomingBankAccount,
   outgoingBankAccount,
 } from '@/lib/model/transaction/Transfer';
 import {winnerString} from '@/lib/txsuggestions/candidate';
 
-// draftSummary returns a one-line description of a suggested transaction.
-export function draftSummary(draft: TransactionDraft): string {
-  const formType = draftFormType(draft);
+// suggestionSummary returns a one-line description of a suggested transaction.
+export function suggestionSummary(suggestion: Suggestion): string {
+  const formType = suggestionFormType(suggestion);
   switch (formType) {
     case FormType.INCOME:
-      return winnerString(draft.payer, '');
+      return winnerString(suggestion.payer, '');
     case FormType.TRANSFER:
-      return winnerString(draft.description, '');
+      return winnerString(suggestion.description, '');
     case FormType.EXPENSE:
-      return winnerString(draft.vendor, '');
+      return winnerString(suggestion.vendor, '');
     default:
       const _exhaustiveCheck: never = formType;
       throw new Error(`Cannot summarise form type ${_exhaustiveCheck}`);

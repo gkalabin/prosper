@@ -2,10 +2,9 @@
 import {upsertTransaction} from '@/actions/txform/index';
 import {
   useFormDefaults,
-  valuesForDraft,
   valuesForNewType,
+  valuesForSuggestion,
 } from '@/components/txform/defaults';
-import {DraftContextProvider} from '@/components/txform/DraftContext';
 import {expenseFormEmpty} from '@/components/txform/expense/defaults';
 import {ExpenseForm} from '@/components/txform/expense/ExpenseForm';
 import {
@@ -14,6 +13,7 @@ import {
   TRANSACTION_FORM_TABPANEL_ID,
 } from '@/components/txform/FormTypeSelect';
 import {IncomeForm} from '@/components/txform/income/IncomeForm';
+import {SuggestionContextProvider} from '@/components/txform/SuggestionContext';
 import {SuggestionsPanel} from '@/components/txform/suggestions/SuggestionsPanel';
 import {TransferForm} from '@/components/txform/transfer/TransferForm';
 import {
@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import {Form} from '@/components/ui/form';
 import {useCoreDataContext} from '@/lib/context/CoreDataContext';
-import {TransactionDraft} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {useDisplayBankAccounts} from '@/lib/model/AppDataModel';
 import {Transaction} from '@/lib/model/transaction/Transaction';
 import {setFormErrors} from '@/lib/util/forms';
@@ -82,14 +82,14 @@ export function TransactionForm(props: {
   }
   const {categories} = useCoreDataContext();
   const bankAccounts = useDisplayBankAccounts();
-  const [draft, setDraft] = useState<TransactionDraft | null>(null);
+  const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   // Suggestions collapse to a summary once one is picked, reclaiming the
   // viewport for the form; the post-submit loop re-expands them.
   const [suggestionsCollapsed, setSuggestionsCollapsed] = useState(false);
   const creatingNewTransaction = !props.transaction;
   // Form values update strategy:
-  //  - Existing transaction is either set all the time or not defined. If it's set, there could be no draft.
-  //  - Draft might be set only when creating new transaction.
+  //  - Existing transaction is either set all the time or not defined. If it's set, there could be no suggestion.
+  //  - Suggestion might be set only when creating new transaction.
   //    When it changes, the form should reset without preserving any of the state because
   //    cicking on a suggestion should result in consistent action of prefilling the form with the suggested data.
   //  - When the form type changes, the state should be preserved as much a possible as the form type toggle is
@@ -97,7 +97,7 @@ export function TransactionForm(props: {
   const form = useForm<TransactionFormSchema>({
     resolver: zodResolver(transactionFormValidationSchema),
     // Default values used only when the form renders initially,
-    // when this happens the draft is always null,
+    // when this happens the suggestion is always null,
     // so it is not used for default values calculation.
     defaultValues: useFormDefaults(props.transaction),
   });
@@ -106,18 +106,24 @@ export function TransactionForm(props: {
   const onFormTypeChange = (newFormType: FormType): void => {
     form.reset(valuesForNewType(form.getValues(), newFormType, bankAccounts));
   };
-  const onDraftChange = useCallback(
-    (draft: TransactionDraft): void => {
-      setDraft(draft);
+  const onSuggestionChange = useCallback(
+    (nextSuggestion: Suggestion): void => {
+      setSuggestion(nextSuggestion);
       setSuggestionsCollapsed(true);
-      form.reset(valuesForDraft({draft, bankAccounts, categories}));
+      form.reset(
+        valuesForSuggestion({
+          suggestion: nextSuggestion,
+          bankAccounts,
+          categories,
+        })
+      );
     },
     [bankAccounts, categories, form]
   );
   const onSubmit = form.handleSubmit(async (data: TransactionFormSchema) => {
     try {
       const transactionId = props.transaction?.id ?? null;
-      const origins = draft?.origins ?? [];
+      const origins = suggestion?.origins ?? [];
       const response = await upsertTransaction(transactionId, origins, data);
       if (response.status === 'SUCCESS') {
         // The recorded event is now linked to the new transaction;
@@ -138,7 +144,7 @@ export function TransactionForm(props: {
             data.income?.accountId ||
             data.transfer?.toAccountId ||
             null;
-          setDraft(null);
+          setSuggestion(null);
           setSuggestionsCollapsed(false);
           form.reset(newFormValues);
         }
@@ -157,8 +163,8 @@ export function TransactionForm(props: {
           transaction; they are hidden when updating an existing one. */}
       {creatingNewTransaction && (
         <SuggestionsPanel
-          activeDraft={draft}
-          setActiveDraft={onDraftChange}
+          activeSuggestion={suggestion}
+          setActiveSuggestion={onSuggestionChange}
           collapsed={suggestionsCollapsed}
           setCollapsed={setSuggestionsCollapsed}
           disabled={isSubmitting}
@@ -174,7 +180,7 @@ export function TransactionForm(props: {
               The alternative is to keep track of isSubmitting state at the higher level,
               but it invalidates the purpose of incapsulating the form common logic.
     */}
-      <DraftContextProvider draft={draft}>
+      <SuggestionContextProvider suggestion={suggestion}>
         <Form {...form}>
           <form onSubmit={onSubmit}>
             <div className="mb-5">
@@ -220,7 +226,7 @@ export function TransactionForm(props: {
             </div>
           </form>
         </Form>
-      </DraftContextProvider>
+      </SuggestionContextProvider>
     </>
   );
 }

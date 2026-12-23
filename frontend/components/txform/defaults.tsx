@@ -1,20 +1,20 @@
 import {
   expenseFormEmpty,
-  expenseFromDraft,
+  expenseFromSuggestion,
   expenseFromTransaction,
   incomeToExpense,
   transferToExpense,
 } from '@/components/txform/expense/defaults';
 import {
   expenseToIncome,
-  incomeFromDraft,
+  incomeFromSuggestion,
   incomeFromTransaction,
   transferToIncome,
 } from '@/components/txform/income/defaults';
 import {
   expenseToTransfer,
   incomeToTransfer,
-  transferFromDraft,
+  transferFromSuggestion,
   transferFromTransaction,
 } from '@/components/txform/transfer/defaults';
 import {FormType, TransactionFormSchema} from '@/components/txform/types';
@@ -34,9 +34,9 @@ import {TransactionLink} from '@/lib/model/TransactionLink';
 import {Trip} from '@/lib/model/Trip';
 import {
   FormType as PbFormType,
-  TransactionDraft,
+  Suggestion,
 } from '@/lib/grpc/gen/prosper/v1/ledger';
-import {draftFormType} from '@/lib/model/transaction/TransactionDraft';
+import {suggestionFormType} from '@/lib/model/transaction/Suggestion';
 
 // Excluding OpeningBalance from Transaction type as these cannot be edited in the regular form and instead should be edited on the bank account page.
 export function useFormDefaults(
@@ -90,34 +90,38 @@ function valuesForTransaction(
   };
 }
 
-// valuesForDraft maps a resolved transaction draft into form values:
+// valuesForSuggestion maps a resolved suggestion into form values:
 // each set field prefills its input, unset fields keep the form's
 // plain defaults.
-export function valuesForDraft({
-  draft,
+export function valuesForSuggestion({
+  suggestion,
   categories,
   bankAccounts,
 }: {
-  draft: TransactionDraft;
+  suggestion: Suggestion;
   categories: Category[];
   bankAccounts: BankAccount[];
 }): TransactionFormSchema {
-  const formType = draftFormType(draft);
+  const formType = suggestionFormType(suggestion);
   switch (formType) {
     case PbFormType.INCOME:
       return {
         formType: 'INCOME',
-        income: incomeFromDraft({draft, categories, bankAccounts}),
+        income: incomeFromSuggestion({suggestion, categories, bankAccounts}),
       };
     case PbFormType.TRANSFER:
       return {
         formType: 'TRANSFER',
-        transfer: transferFromDraft({draft, categories, bankAccounts}),
+        transfer: transferFromSuggestion({
+          suggestion,
+          categories,
+          bankAccounts,
+        }),
       };
     default:
       return {
         formType: 'EXPENSE',
-        expense: expenseFromDraft({draft, categories, bankAccounts}),
+        expense: expenseFromSuggestion({suggestion, categories, bankAccounts}),
       };
   }
 }

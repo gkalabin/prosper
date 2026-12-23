@@ -8,26 +8,26 @@ import (
 )
 
 // proposeExpenseTags proposes the tags the user usually attaches to
-// expenses recorded under the draft's vendor.
-func (h *history) proposeExpenseTags(d *prosperv1.TransactionDraft) {
-	vendor, _ := top(d.Vendor)
-	h.proposeTags(d, prosperv1.FormType_FORM_TYPE_EXPENSE, vendor.GetValue())
+// expenses recorded under the suggestion's vendor.
+func (h *history) proposeExpenseTags(s *prosperv1.Suggestion) {
+	vendor, _ := top(s.Vendor)
+	h.proposeTags(s, prosperv1.FormType_FORM_TYPE_EXPENSE, vendor.GetValue())
 }
 
 // proposeIncomeTags proposes the tags the user usually attaches to
-// incomes recorded under the draft's payer.
-func (h *history) proposeIncomeTags(d *prosperv1.TransactionDraft) {
-	payer, _ := top(d.Payer)
-	h.proposeTags(d, prosperv1.FormType_FORM_TYPE_INCOME, payer.GetValue())
+// incomes recorded under the suggestion's payer.
+func (h *history) proposeIncomeTags(s *prosperv1.Suggestion) {
+	payer, _ := top(s.Payer)
+	h.proposeTags(s, prosperv1.FormType_FORM_TYPE_INCOME, payer.GetValue())
 }
 
-func (h *history) proposeTags(d *prosperv1.TransactionDraft, form prosperv1.FormType, name string) {
+func (h *history) proposeTags(s *prosperv1.Suggestion, form prosperv1.FormType, name string) {
 	name = normalizeName(name)
 	if name == "" {
 		return
 	}
 	if names := h.rankedTags[historyScope{form: form, name: name}]; len(names) > 0 {
-		addTags(&d.Tags, names, confidenceLearned)
+		addTags(&s.Tags, names, confidenceLearned)
 	}
 }
 

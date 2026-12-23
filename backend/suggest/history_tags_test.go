@@ -7,9 +7,9 @@ import (
 	prosperv1 "prosper/gen/prosper/v1"
 )
 
-// draftTags returns the tag names the enriched draft proposes.
-func draftTags(d *prosperv1.TransactionDraft) []string {
-	c, ok := top(d.Tags)
+// suggestionTags returns the tag names the enriched suggestion proposes.
+func suggestionTags(s *prosperv1.Suggestion) []string {
+	c, ok := top(s.Tags)
 	if !ok {
 		return nil
 	}
@@ -23,8 +23,8 @@ func TestHistoryProposesTagsHabitualForTheVendor(t *testing.T) {
 	f.tag(10, "groceries")
 	f.tag(11, "groceries")
 
-	d := enrichedDraft(f, f.openBankingExpenseDraft("x", "Tesco", bankAccountChecking, 100))
-	if got := draftTags(d); !slices.Equal(got, []string{"groceries"}) {
+	s := enrichedSuggestion(f, f.openBankingExpenseSuggestion("x", "Tesco", bankAccountChecking, 100))
+	if got := suggestionTags(s); !slices.Equal(got, []string{"groceries"}) {
 		t.Errorf("tags = %v, want [groceries] habitual for the vendor", got)
 	}
 }
@@ -36,8 +36,8 @@ func TestHistoryProposesEveryMajorityTagSorted(t *testing.T) {
 	f.tag(10, "shopping", "online")
 	f.tag(11, "shopping", "online")
 
-	d := enrichedDraft(f, f.openBankingExpenseDraft("x", "Amazon", bankAccountChecking, 100))
-	if got := draftTags(d); !slices.Equal(got, []string{"online", "shopping"}) {
+	s := enrichedSuggestion(f, f.openBankingExpenseSuggestion("x", "Amazon", bankAccountChecking, 100))
+	if got := suggestionTags(s); !slices.Equal(got, []string{"online", "shopping"}) {
 		t.Errorf("tags = %v, want both majority tags in sorted order", got)
 	}
 }
@@ -50,8 +50,8 @@ func TestHistoryOmitsMinorityTags(t *testing.T) {
 	// Tagged on one of three Tesco expenses: not a habit.
 	f.tag(10, "treat")
 
-	d := enrichedDraft(f, f.openBankingExpenseDraft("x", "Tesco", bankAccountChecking, 100))
-	if got := draftTags(d); got != nil {
+	s := enrichedSuggestion(f, f.openBankingExpenseSuggestion("x", "Tesco", bankAccountChecking, 100))
+	if got := suggestionTags(s); got != nil {
 		t.Errorf("tags = %v, want none for a minority tag", got)
 	}
 }
@@ -63,8 +63,8 @@ func TestHistoryDoesNotLeakTagsAcrossVendors(t *testing.T) {
 	f.tag(10, "groceries")
 	f.tag(11, "shopping")
 
-	d := enrichedDraft(f, f.openBankingExpenseDraft("x", "Tesco", bankAccountChecking, 100))
-	if got := draftTags(d); !slices.Equal(got, []string{"groceries"}) {
+	s := enrichedSuggestion(f, f.openBankingExpenseSuggestion("x", "Tesco", bankAccountChecking, 100))
+	if got := suggestionTags(s); !slices.Equal(got, []string{"groceries"}) {
 		t.Errorf("tags = %v, want only the Tesco tag", got)
 	}
 }
@@ -78,8 +78,8 @@ func TestHistoryProposesNoTagsForUnknownVendor(t *testing.T) {
 
 	// Tags describe a specific vendor, so an unknown vendor gets none:
 	// there is no form-wide fallback the way categories have.
-	d := enrichedDraft(f, f.openBankingExpenseDraft("x", "Never Seen", bankAccountChecking, 100))
-	if got := draftTags(d); got != nil {
+	s := enrichedSuggestion(f, f.openBankingExpenseSuggestion("x", "Never Seen", bankAccountChecking, 100))
+	if got := suggestionTags(s); got != nil {
 		t.Errorf("tags = %v, want none for an unrecognized vendor", got)
 	}
 }
@@ -91,11 +91,11 @@ func TestHistoryProposesTagsHabitualForThePayer(t *testing.T) {
 	f.tag(10, "salary")
 	f.tag(11, "salary")
 
-	d := &prosperv1.TransactionDraft{}
-	addFormType(&d.FormType, prosperv1.FormType_FORM_TYPE_INCOME, confidenceObserved)
-	addString(&d.Payer, "ACME", confidenceWeak)
-	enrichedDraft(f, d)
-	if got := draftTags(d); !slices.Equal(got, []string{"salary"}) {
+	s := &prosperv1.Suggestion{}
+	addFormType(&s.FormType, prosperv1.FormType_FORM_TYPE_INCOME, confidenceObserved)
+	addString(&s.Payer, "ACME", confidenceWeak)
+	enrichedSuggestion(f, s)
+	if got := suggestionTags(s); !slices.Equal(got, []string{"salary"}) {
 		t.Errorf("tags = %v, want [salary] habitual for the payer", got)
 	}
 }
@@ -107,8 +107,8 @@ func TestHistoryMatchesTagVendorIgnoringCaseAndSpaces(t *testing.T) {
 	f.tag(10, "groceries")
 	f.tag(11, "groceries")
 
-	d := enrichedDraft(f, f.openBankingExpenseDraft("x", "tesco", bankAccountChecking, 100))
-	if got := draftTags(d); !slices.Equal(got, []string{"groceries"}) {
+	s := enrichedSuggestion(f, f.openBankingExpenseSuggestion("x", "tesco", bankAccountChecking, 100))
+	if got := suggestionTags(s); !slices.Equal(got, []string{"groceries"}) {
 		t.Errorf("tags = %v, want [groceries] matched despite case and spacing", got)
 	}
 }
@@ -123,8 +123,8 @@ func TestHistoryConditionsTagsOnLearnedVendorName(t *testing.T) {
 	f.addOpenBankingOrigin("b", "TESCO STORES 1234", 11)
 
 	// The raw string is learned as "Tesco"; tags condition on that name.
-	d := enrichedDraft(f, f.openBankingExpenseDraft("x", "TESCO STORES 1234", bankAccountChecking, 100))
-	if got := draftTags(d); !slices.Equal(got, []string{"groceries"}) {
+	s := enrichedSuggestion(f, f.openBankingExpenseSuggestion("x", "TESCO STORES 1234", bankAccountChecking, 100))
+	if got := suggestionTags(s); !slices.Equal(got, []string{"groceries"}) {
 		t.Errorf("tags = %v, want [groceries] conditioned on the learned vendor", got)
 	}
 }

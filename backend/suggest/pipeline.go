@@ -13,7 +13,7 @@ import (
 	"prosper/userdb"
 )
 
-// Pipeline is the transaction draft pipeline. Suggest proposes drafts
+// Pipeline is the transaction suggestion pipeline. Suggest proposes suggestions
 // for the events its sources report.
 type Pipeline struct {
 	db        *userdb.DB
@@ -30,23 +30,23 @@ func NewPipeline(db *userdb.DB, openBanking OpenBankingStore) *Pipeline {
 	}
 }
 
-// Suggest proposes one draft per event the sources know about: collect
+// Suggest proposes one suggestion per event the sources know about: collect
 // the sources' proposals, recall what is already recorded from each
 // event and enrich. The user's ledger snapshot is loaded once and
 // shared by recall and every enricher.
-func (p *Pipeline) Suggest(ctx context.Context, userID int32) ([]*prosperv1.TransactionDraft, error) {
-	// Collect all drafts from all sources, e.g. open banking.
+func (p *Pipeline) Suggest(ctx context.Context, userID int32) ([]*prosperv1.Suggestion, error) {
+	// Collect all suggestions from all sources, e.g. open banking.
 	proposeStart := time.Now()
-	var drafts []*prosperv1.TransactionDraft
+	var suggestions []*prosperv1.Suggestion
 	for _, src := range p.sources {
 		proposed, err := src.Propose(ctx, userID)
 		if err != nil {
 			return nil, err
 		}
-		drafts = append(drafts, proposed...)
+		suggestions = append(suggestions, proposed...)
 	}
 	proposeDuration := time.Since(proposeStart)
-	if len(drafts) == 0 {
+	if len(suggestions) == 0 {
 		return nil, nil
 	}
 	// Load the user's ledger. Used by the later parts of the pipeline.
@@ -56,30 +56,30 @@ func (p *Pipeline) Suggest(ctx context.Context, userID int32) ([]*prosperv1.Tran
 		return nil, err
 	}
 	snapshotDuration := time.Since(snapshotStart)
-	// Enrich the drafts with helpful suggestions, like using the same vendor name as the user usually records.
+	// Enrich the suggestions with helpful values, like using the same vendor name as the user usually records.
 	// For example, open banking transactions reported as "AMAZON.CO.UK" get suggestion as "Amazon" based on the user's history.
 	enrichStart := time.Now()
-	recallFromSnapshot(snap, drafts)
+	recallFromSnapshot(snap, suggestions)
 	for _, e := range p.enrichers {
-		if err := e.Enrich(snap, drafts); err != nil {
+		if err := e.Enrich(snap, suggestions); err != nil {
 			return nil, err
 		}
 	}
 	enrichDuration := time.Since(enrichStart)
-	sortDrafts(drafts)
-	log.Printf("suggest: user %d: %d drafts (propose=%s snapshot=%s enrich=%s total=%s)",
-		userID, len(drafts), proposeDuration, snapshotDuration, enrichDuration, time.Since(proposeStart))
-	return drafts, nil
+	sortSuggestions(suggestions)
+	log.Printf("suggest: user %d: %d suggestions (propose=%s snapshot=%s enrich=%s total=%s)",
+		userID, len(suggestions), proposeDuration, snapshotDuration, enrichDuration, time.Since(proposeStart))
+	return suggestions, nil
 }
 
-// sortDrafts orders drafts newest first, with a stable tie-break on
+// sortSuggestions orders suggestions newest first, with a stable tie-break on
 // the first origin so the list doesn't shuffle between refreshes.
-func sortDrafts(drafts []*prosperv1.TransactionDraft) {
-	slices.SortStableFunc(drafts, func(a, b *prosperv1.TransactionDraft) int {
+func sortSuggestions(suggestions []*prosperv1.Suggestion) {
+	slices.SortStableFunc(suggestions, func(a, b *prosperv1.Suggestion) int {
 		at, aok := top(a.Timestamp)
 		bt, bok := top(b.Timestamp)
 		if aok != bok {
-			// Drafts without a timestamp sink to the bottom.
+			// Suggestions without a timestamp sink to the bottom.
 			if aok {
 				return -1
 			}
@@ -98,13 +98,13 @@ func sortDrafts(drafts []*prosperv1.TransactionDraft) {
 	})
 }
 
-// firstOriginKey is the key of the draft's first origin, or the zero
-// value when the draft has none.
-func firstOriginKey(d *prosperv1.TransactionDraft) common.OriginKey {
-	if len(d.Origins) == 0 {
+// firstOriginKey is the key of the suggestion's first origin, or the zero
+// value when the suggestion has none.
+func firstOriginKey(s *prosperv1.Suggestion) common.OriginKey {
+	if len(s.Origins) == 0 {
 		return common.OriginKey{}
 	}
-	o := d.Origins[0]
+	o := s.Origins[0]
 	kind, _ := common.OriginKindToModel(o.Kind)
 	return common.OriginKey{Kind: kind, Key: o.Key}
 }

@@ -9,21 +9,21 @@ import (
 	"prosper/ledger/snapshot"
 )
 
-// recallFromSnapshot fills each draft's Recorded with the live
-// transactions already recorded from its origins, and marks drafts
+// recallFromSnapshot fills each suggestion's RecordedTransactionIds with the live
+// transactions already recorded from its origins, and marks suggestions
 // whose origins are ignored.
-func recallFromSnapshot(snap *snapshot.Ledger, drafts []*prosperv1.TransactionDraft) {
+func recallFromSnapshot(snap *snapshot.Ledger, suggestions []*prosperv1.Suggestion) {
 	transactionsByOrigin := make(map[common.OriginKey][]int32)
 	for _, o := range snap.Origins {
 		key := common.OriginKey{Kind: o.OriginKind, Key: o.Key}
 		transactionsByOrigin[key] = append(transactionsByOrigin[key], o.InternalTransactionID)
 	}
-	for _, d := range drafts {
+	for _, s := range suggestions {
 		var recorded []int32
-		for _, o := range d.Origins {
+		for _, o := range s.Origins {
 			kind, ok := common.OriginKindToModel(o.Kind)
 			if !ok {
-				log.Printf("suggest: skipping draft origin with unknown kind %v (key %q)", o.Kind, o.Key)
+				log.Printf("suggest: skipping suggestion origin with unknown kind %v (key %q)", o.Kind, o.Key)
 				continue
 			}
 			key := common.OriginKey{Kind: kind, Key: o.Key}
@@ -38,10 +38,10 @@ func recallFromSnapshot(snap *snapshot.Ledger, drafts []*prosperv1.TransactionDr
 				}
 			}
 			if snap.IgnoredOrigins[key] {
-				d.Ignored = true
+				s.Ignored = true
 			}
 		}
 		slices.Sort(recorded)
-		d.RecordedTransactionIds = recorded
+		s.RecordedTransactionIds = recorded
 	}
 }

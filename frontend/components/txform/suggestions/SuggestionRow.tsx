@@ -3,20 +3,20 @@ import {
   unignoreDraftOrigins,
 } from '@/actions/txform/ignore';
 import {
-  draftSummary,
   recordedSummary,
+  suggestionSummary,
 } from '@/components/txform/suggestions/summary';
 import {TextButton} from '@/components/ui/text-button';
 import {useCoreDataContext} from '@/lib/context/CoreDataContext';
 import {useTransactionDataContext} from '@/lib/context/TransactionDataContext';
-import {FormType, TransactionDraft} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {FormType, Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {BankAccount, fullAccountName} from '@/lib/model/BankAccount';
 import {
-  draftFormType,
-  draftTimestamp,
   isRecorded,
   signedAmountForAccount,
-} from '@/lib/model/transaction/TransactionDraft';
+  suggestionFormType,
+  suggestionTimestamp,
+} from '@/lib/model/transaction/Suggestion';
 import {winnerId} from '@/lib/txsuggestions/candidate';
 import {cn} from '@/lib/utils';
 import {format} from 'date-fns';
@@ -24,33 +24,33 @@ import {useState} from 'react';
 import {mutate} from 'swr';
 
 export function SuggestionRow({
-  draft,
+  suggestion,
   isActive,
   bankAccount,
   onClick,
   disabled,
 }: {
-  draft: TransactionDraft;
+  suggestion: Suggestion;
   isActive: boolean;
   bankAccount: BankAccount;
-  onClick: (draft: TransactionDraft) => void;
+  onClick: (suggestion: Suggestion) => void;
   disabled: boolean;
 }) {
   const {transactions} = useTransactionDataContext();
   const {banks, bankAccounts, stocks} = useCoreDataContext();
   const [isIgnorePending, setIsIgnorePending] = useState(false);
   const recordedTransaction = transactions.find(
-    t => t.id == draft.recordedTransactionIds[0]
+    t => t.id == suggestion.recordedTransactionIds[0]
   );
-  const recorded = isRecorded(draft);
-  const isDimmed = recorded || draft.ignored;
+  const recorded = isRecorded(suggestion);
+  const isDimmed = recorded || suggestion.ignored;
   const handleIgnoreToggle = async () => {
     setIsIgnorePending(true);
     try {
-      if (draft.ignored) {
-        await unignoreDraftOrigins(draft.origins);
+      if (suggestion.ignored) {
+        await unignoreDraftOrigins(suggestion.origins);
       } else {
-        await ignoreDraftOrigins(draft.origins);
+        await ignoreDraftOrigins(suggestion.origins);
       }
       await mutate('/api/suggest');
     } finally {
@@ -58,14 +58,14 @@ export function SuggestionRow({
     }
   };
 
-  const isTransfer = draftFormType(draft) == FormType.TRANSFER;
+  const isTransfer = suggestionFormType(suggestion) == FormType.TRANSFER;
   const otherAccountId = !isTransfer
     ? null
-    : winnerId(draft.accountToId) == bankAccount.id
-      ? winnerId(draft.accountFromId, null)
-      : winnerId(draft.accountToId, null);
+    : winnerId(suggestion.accountToId) == bankAccount.id
+      ? winnerId(suggestion.accountFromId, null)
+      : winnerId(suggestion.accountToId, null);
   const otherAccount = bankAccounts.find(a => a.id == otherAccountId);
-  const signedAmount = signedAmountForAccount(draft, bankAccount, stocks);
+  const signedAmount = signedAmountForAccount(suggestion, bankAccount, stocks);
 
   return (
     <div
@@ -79,7 +79,7 @@ export function SuggestionRow({
       {isActive && <span className="absolute inset-y-0 left-0 w-1 bg-accent" />}
       <button
         type="button"
-        onClick={() => onClick(draft)}
+        onClick={() => onClick(suggestion)}
         disabled={disabled}
         className="flex w-full cursor-pointer flex-col rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default"
       >
@@ -91,7 +91,7 @@ export function SuggestionRow({
                 isDimmed && 'text-muted-foreground'
               )}
             >
-              {draftSummary(draft)}
+              {suggestionSummary(suggestion)}
             </span>
             {isActive && (
               <span className="flex-none rounded bg-accent/15 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-accent">
@@ -119,7 +119,7 @@ export function SuggestionRow({
           </span>
         )}
         <span className="mt-0.5 block font-mono text-xs tabular-nums text-muted-foreground">
-          {format(draftTimestamp(draft), 'yyyy-MM-dd HH:mm')}
+          {format(suggestionTimestamp(suggestion), 'yyyy-MM-dd HH:mm')}
         </span>
         {recordedTransaction && (
           <span className="mt-1 block text-xs text-muted-foreground">
@@ -130,7 +130,7 @@ export function SuggestionRow({
       </button>
       {!recorded && (
         <div className="mt-1.5 text-xs">
-          {draft.ignored && (
+          {suggestion.ignored && (
             <span className="italic text-muted-foreground">Ignored · </span>
           )}
           <TextButton
@@ -139,7 +139,7 @@ export function SuggestionRow({
             onClick={handleIgnoreToggle}
             disabled={disabled || isIgnorePending}
           >
-            {draft.ignored ? 'Restore' : 'Ignore'}
+            {suggestion.ignored ? 'Restore' : 'Ignore'}
           </TextButton>
         </div>
       )}

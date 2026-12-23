@@ -11,7 +11,7 @@ import {transactionTags} from '@/lib/model/transaction/Transaction';
 import {TransactionLink} from '@/lib/model/TransactionLink';
 import {
   SharingType as PbSharingType,
-  TransactionDraft,
+  Suggestion,
 } from '@/lib/grpc/gen/prosper/v1/ledger';
 import {
   winnerId,
@@ -20,11 +20,11 @@ import {
   winnerString,
 } from '@/lib/txsuggestions/candidate';
 import {
-  draftAmount,
-  draftDescription,
-  draftTagNames,
-  draftTimestamp,
-} from '@/lib/model/transaction/TransactionDraft';
+  suggestionAmount,
+  suggestionDescription,
+  suggestionTagNames,
+  suggestionTimestamp,
+} from '@/lib/model/transaction/Suggestion';
 import {nanosToDollar} from '@/lib/util/util';
 
 export function expenseToIncome({
@@ -101,34 +101,38 @@ export function incomeFromTransaction({
   return values;
 }
 
-// incomeFromDraft maps a resolved draft's fields into the income form
+// incomeFromSuggestion maps a resolved suggestion's fields into the income form
 // values; unset fields keep the form's plain defaults.
-export function incomeFromDraft({
-  draft,
+export function incomeFromSuggestion({
+  suggestion,
   categories,
   bankAccounts,
 }: {
-  draft: TransactionDraft;
+  suggestion: Suggestion;
   categories: Category[];
   bankAccounts: BankAccount[];
 }): IncomeFormSchema {
   assert(categories.length > 0);
   assert(bankAccounts.length > 0);
-  const amount = draftAmount(draft).dollar();
+  const amount = suggestionAmount(suggestion).dollar();
   const isShared =
-    winnerSharingType(draft.sharingType) === PbSharingType.PAID_SELF_SHARED;
+    winnerSharingType(suggestion.sharingType) ===
+    PbSharingType.PAID_SELF_SHARED;
   const values: IncomeFormSchema = {
-    timestamp: draftTimestamp(draft),
+    timestamp: suggestionTimestamp(suggestion),
     amount,
-    ownShareAmount: winnerMoneyDollar(draft.ownShareAmount, amount),
-    payer: winnerString(draft.payer, ''),
-    categoryId: winnerId(draft.categoryId, categories[0].id),
-    accountId: winnerId(draft.accountToId, firstVisibleAccountId(bankAccounts)),
+    ownShareAmount: winnerMoneyDollar(suggestion.ownShareAmount, amount),
+    payer: winnerString(suggestion.payer, ''),
+    categoryId: winnerId(suggestion.categoryId, categories[0].id),
+    accountId: winnerId(
+      suggestion.accountToId,
+      firstVisibleAccountId(bankAccounts)
+    ),
     isShared,
-    tagNames: draftTagNames(draft),
-    description: draftDescription(draft),
-    companion: isShared ? winnerString(draft.companion, null) : null,
-    parentTransactionId: winnerId(draft.parentTransactionId, null),
+    tagNames: suggestionTagNames(suggestion),
+    description: suggestionDescription(suggestion),
+    companion: isShared ? winnerString(suggestion.companion, null) : null,
+    parentTransactionId: winnerId(suggestion.parentTransactionId, null),
   };
   return values;
 }

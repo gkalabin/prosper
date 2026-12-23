@@ -18,7 +18,7 @@ import {
 } from '@/lib/model/transaction/Transaction';
 import {TransactionLink} from '@/lib/model/TransactionLink';
 import {Trip} from '@/lib/model/Trip';
-import {SharingType, TransactionDraft} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {SharingType, Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {
   winnerId,
   winnerMoneyDollar,
@@ -26,11 +26,11 @@ import {
   winnerString,
 } from '@/lib/txsuggestions/candidate';
 import {
-  draftAmount,
-  draftDescription,
-  draftTagNames,
-  draftTimestamp,
-} from '@/lib/model/transaction/TransactionDraft';
+  suggestionAmount,
+  suggestionDescription,
+  suggestionTagNames,
+  suggestionTimestamp,
+} from '@/lib/model/transaction/Suggestion';
 import {nanosToDollar} from '@/lib/util/util';
 import {startOfDay} from 'date-fns';
 
@@ -62,22 +62,22 @@ export function expenseFormEmpty({
   return values;
 }
 
-// expenseFromDraft maps a resolved draft's fields into the expense
+// expenseFromSuggestion maps a resolved suggestion's fields into the expense
 // form values; unset fields keep the form's plain defaults.
-export function expenseFromDraft({
-  draft,
+export function expenseFromSuggestion({
+  suggestion,
   categories,
   bankAccounts,
 }: {
-  draft: TransactionDraft;
+  suggestion: Suggestion;
   categories: Category[];
   bankAccounts: BankAccount[];
 }): ExpenseFormSchema {
   assert(categories.length > 0);
   assert(bankAccounts.length > 0);
-  const timestamp = draftTimestamp(draft);
-  const amount = draftAmount(draft).dollar();
-  const proposedSharingType = winnerSharingType(draft.sharingType);
+  const timestamp = suggestionTimestamp(suggestion);
+  const amount = suggestionAmount(suggestion).dollar();
+  const proposedSharingType = winnerSharingType(suggestion.sharingType);
   const sharingType = proposedSharingType
     ? proposedSharingType
     : SharingType.PAID_SELF_NOT_SHARED;
@@ -86,32 +86,32 @@ export function expenseFromDraft({
     sharingType === SharingType.PAID_OTHER_OWED ||
     sharingType === SharingType.PAID_OTHER_REPAID;
   const accountId = winnerId(
-    draft.accountFromId,
+    suggestion.accountFromId,
     firstVisibleAccountId(bankAccounts)
   );
-  const categoryId = winnerId(draft.categoryId, categories[0].id);
+  const categoryId = winnerId(suggestion.categoryId, categories[0].id);
   let repayment: RepaymentTransactionFormSchema | null = null;
   if (sharingType === SharingType.PAID_OTHER_REPAID) {
     repayment = {
       timestamp,
       accountId,
-      categoryId: winnerId(draft.repaymentCategoryId, categoryId),
+      categoryId: winnerId(suggestion.repaymentCategoryId, categoryId),
     };
   }
   const values: ExpenseFormSchema = {
     timestamp,
     amount,
-    ownShareAmount: winnerMoneyDollar(draft.ownShareAmount, amount),
-    vendor: winnerString(draft.vendor, ''),
+    ownShareAmount: winnerMoneyDollar(suggestion.ownShareAmount, amount),
+    vendor: winnerString(suggestion.vendor, ''),
     categoryId,
     accountId: paidOther ? null : accountId,
-    tagNames: draftTagNames(draft),
+    tagNames: suggestionTagNames(suggestion),
     sharingType,
-    description: draftDescription(draft),
-    tripName: winnerString(draft.tripName, null),
-    companion: shared ? winnerString(draft.companion, null) : null,
-    payer: paidOther ? winnerString(draft.payer, null) : null,
-    currency: paidOther ? winnerString(draft.currency, null) : null,
+    description: suggestionDescription(suggestion),
+    tripName: winnerString(suggestion.tripName, null),
+    companion: shared ? winnerString(suggestion.companion, null) : null,
+    payer: paidOther ? winnerString(suggestion.payer, null) : null,
+    currency: paidOther ? winnerString(suggestion.currency, null) : null,
     repayment,
   };
   return values;
