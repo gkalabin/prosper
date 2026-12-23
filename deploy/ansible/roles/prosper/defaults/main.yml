@@ -29,3 +29,8 @@ image_env_file: '/etc/prosper/image.env'
 # Unix socket for the in-container backend ↔ frontend gRPC channel. Internal
 # wiring, not user-facing config, so it lives here rather than in vault.
 grpc_socket_path: '/tmp/prosper.sock'
+
+# Host MariaDB unix socket directory bind-mounted into the container so the
+# backend reaches the local database without host networking.
+db_socket_dir: '/run/mysqld'
+db_socket_path: '{{ db_socket_dir }}/mysqld.sock'

@@ -10,7 +10,13 @@ User={{ service_user }}
 # PROSPER_IMAGE selects the image tag to run; prosper-update.sh rewrites it on each rollout.
 EnvironmentFile={{ image_env_file }}
 ExecStartPre=-/usr/bin/docker rm -f prosper-fe
-ExecStart=/usr/bin/docker run --rm --net host --name prosper-fe --env-file {{ env_file }} ${PROSPER_IMAGE}
+ExecStart=/usr/bin/docker run --rm --name prosper-fe \
+  -p 127.0.0.1:3000:3000 \
+  -v {{ db_socket_dir }}:{{ db_socket_dir }} \
+  --cap-drop=ALL \
+  --security-opt=no-new-privileges:true \
+  --env-file {{ env_file }} \
+  ${PROSPER_IMAGE}
 StandardOutput=append:{{ log_dir }}/app.log
 StandardError=append:{{ log_dir }}/app.log
 Restart=always
