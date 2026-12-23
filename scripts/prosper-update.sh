@@ -21,13 +21,13 @@ target=$(git ls-remote --exit-code "$PROSPER_GIT_REMOTE" "refs/heads/$PROSPER_BR
 # TODO: log prosper branch before the statement above and change the logging below not to be awkward.
 echo "Tracking $PROSPER_BRANCH at $target"
 
-. "$PROSPER_IMAGE_ENV"
-if [ "${PROSPER_IMAGE-}" = "$PROSPER_IMAGE_REPO:$target" ]; then
-  echo "Already running $PROSPER_IMAGE, nothing to do"
+current=$(sed -n '/^PROSPER_IMAGE=/{s///p;q;}' "$PROSPER_IMAGE_ENV")
+if [ "$current" = "$PROSPER_IMAGE_REPO:$target" ]; then
+  echo "Already running $current, nothing to do"
   exit 0
 fi
 
-echo "Updating from ${PROSPER_IMAGE-<none>} to $PROSPER_IMAGE_REPO:$target"
+echo "Updating from ${current:-<none>} to $PROSPER_IMAGE_REPO:$target"
 docker pull "$PROSPER_IMAGE_REPO:$target"
 echo "PROSPER_IMAGE=$PROSPER_IMAGE_REPO:$target" > "$PROSPER_IMAGE_ENV"
 systemctl restart prosper

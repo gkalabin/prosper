@@ -11,8 +11,8 @@
   file:
     path: '{{ bin_dir }}'
     state: directory
-    owner: '{{ service_user }}'
-    group: '{{ service_user }}'
+    owner: root
+    group: root
     mode: '0755'
 
 - name: Create log directory
@@ -27,8 +27,8 @@
   file:
     path: '{{ image_dir }}'
     state: directory
-    owner: '{{ service_user }}'
-    group: '{{ service_user }}'
+    owner: root
+    group: root
     mode: '0755'
 
 - name: Render .env from vault variables
