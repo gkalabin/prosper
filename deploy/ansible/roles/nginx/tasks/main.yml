@@ -5,6 +5,13 @@
     state: present
     update_cache: true
 
+- name: Deploy default catch-all config to reject unknown hosts
+  template:
+    src: reject-unknown-hosts.conf.j2
+    dest: /etc/nginx/conf.d/00-reject-unknown-hosts.conf
+    mode: '0644'
+  notify: reload nginx
+
 - name: Deploy Prosper proxy config
   template:
     src: prosper-nginx.conf.j2
