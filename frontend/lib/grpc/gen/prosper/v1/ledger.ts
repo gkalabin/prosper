@@ -799,11 +799,9 @@ export interface WriteTransactionFormRequest {
      */
     transactionIdToSupersede?: number;
     /**
-     * Tag names to attach. Names not yet present are created.
-     *
-     * @generated from protobuf field: repeated string tag_names = 2
+     * @generated from protobuf field: prosper.v1.TransactionDraft draft = 2
      */
-    tagNames: string[];
+    draft?: TransactionDraft;
     /**
      * Events this submission records.
      *
@@ -811,54 +809,67 @@ export interface WriteTransactionFormRequest {
      */
     origins: OriginKey[];
     /**
-     * @generated from protobuf oneof: form
-     */
-    form: {
-        oneofKind: "expense";
-        /**
-         * @generated from protobuf field: prosper.v1.ExpenseFormInput expense = 4
-         */
-        expense: ExpenseFormInput;
-    } | {
-        oneofKind: "income";
-        /**
-         * @generated from protobuf field: prosper.v1.IncomeFormInput income = 5
-         */
-        income: IncomeFormInput;
-    } | {
-        oneofKind: "transfer";
-        /**
-         * @generated from protobuf field: prosper.v1.TransferFormInput transfer = 6
-         */
-        transfer: TransferFormInput;
-    } | {
-        oneofKind: undefined;
-    };
-    /**
-     * @generated from protobuf field: string session_id = 7
+     * @generated from protobuf field: string session_id = 4
      */
     sessionId: string;
 }
 /**
- * @generated from protobuf message prosper.v1.ExpenseFormInput
+ * TransactionDraft holds partial or complete values for a transaction.
+ *
+ * @generated from protobuf message prosper.v1.TransactionDraft
  */
-export interface ExpenseFormInput {
+export interface TransactionDraft {
+    /**
+     * Tag names to attach. Names not yet present are created on write.
+     *
+     * @generated from protobuf field: repeated string tag_names = 1
+     */
+    tagNames: string[];
+    /**
+     * @generated from protobuf oneof: variant
+     */
+    variant: {
+        oneofKind: "expense";
+        /**
+         * @generated from protobuf field: prosper.v1.ExpenseDraft expense = 2
+         */
+        expense: ExpenseDraft;
+    } | {
+        oneofKind: "income";
+        /**
+         * @generated from protobuf field: prosper.v1.IncomeDraft income = 3
+         */
+        income: IncomeDraft;
+    } | {
+        oneofKind: "transfer";
+        /**
+         * @generated from protobuf field: prosper.v1.TransferDraft transfer = 4
+         */
+        transfer: TransferDraft;
+    } | {
+        oneofKind: undefined;
+    };
+}
+/**
+ * @generated from protobuf message prosper.v1.ExpenseDraft
+ */
+export interface ExpenseDraft {
     /**
      * @generated from protobuf field: google.protobuf.Timestamp timestamp = 1
      */
     timestamp?: Timestamp;
     /**
-     * @generated from protobuf field: string description = 2
+     * @generated from protobuf field: optional string description = 2
      */
-    description: string;
+    description?: string;
     /**
-     * @generated from protobuf field: string vendor = 3
+     * @generated from protobuf field: optional string vendor = 3
      */
-    vendor: string;
+    vendor?: string;
     /**
-     * @generated from protobuf field: int32 category_id = 4
+     * @generated from protobuf field: optional int32 category_id = 4
      */
-    categoryId: number;
+    categoryId?: number;
     /**
      * Required for paid_self_*. Absent for paid_other_*.
      *
@@ -884,13 +895,13 @@ export interface ExpenseFormInput {
      */
     companion?: string;
     /**
-     * @generated from protobuf field: int64 amount_nanos = 9
+     * @generated from protobuf field: optional int64 amount_nanos = 9
      */
-    amountNanos: bigint;
+    amountNanos?: bigint;
     /**
-     * @generated from protobuf field: int64 own_share_nanos = 10
+     * @generated from protobuf field: optional int64 own_share_nanos = 10
      */
-    ownShareNanos: bigint;
+    ownShareNanos?: bigint;
     /**
      * Trip name. Created if missing for the user.
      *
@@ -898,73 +909,73 @@ export interface ExpenseFormInput {
      */
     tripName?: string;
     /**
-     * @generated from protobuf field: prosper.v1.SharingType sharing_type = 12
+     * @generated from protobuf field: optional prosper.v1.SharingType sharing_type = 12
      */
-    sharingType: SharingType;
+    sharingType?: SharingType;
     /**
-     * Repayment info, only populated when sharing_type = SHARING_TYPE_PAID_OTHER_REPAID.
+     * Repayment details when sharing_type = SHARING_TYPE_PAID_OTHER_REPAID.
      *
-     * @generated from protobuf field: optional prosper.v1.RepaymentInput repayment = 13
+     * @generated from protobuf field: optional prosper.v1.RepaymentDraft repayment = 13
      */
-    repayment?: RepaymentInput;
+    repayment?: RepaymentDraft;
 }
 /**
- * @generated from protobuf message prosper.v1.RepaymentInput
+ * @generated from protobuf message prosper.v1.RepaymentDraft
  */
-export interface RepaymentInput {
+export interface RepaymentDraft {
     /**
-     * @generated from protobuf field: int32 account_id = 1
+     * @generated from protobuf field: optional int32 account_id = 1
      */
-    accountId: number;
+    accountId?: number;
     /**
      * @generated from protobuf field: google.protobuf.Timestamp timestamp = 2
      */
     timestamp?: Timestamp;
     /**
-     * @generated from protobuf field: int32 category_id = 3
+     * @generated from protobuf field: optional int32 category_id = 3
      */
-    categoryId: number;
+    categoryId?: number;
 }
 /**
- * @generated from protobuf message prosper.v1.IncomeFormInput
+ * @generated from protobuf message prosper.v1.IncomeDraft
  */
-export interface IncomeFormInput {
+export interface IncomeDraft {
     /**
      * @generated from protobuf field: google.protobuf.Timestamp timestamp = 1
      */
     timestamp?: Timestamp;
     /**
-     * @generated from protobuf field: string description = 2
+     * @generated from protobuf field: optional string description = 2
      */
-    description: string;
+    description?: string;
     /**
-     * @generated from protobuf field: string payer = 3
+     * @generated from protobuf field: optional string payer = 3
      */
-    payer: string;
+    payer?: string;
     /**
-     * @generated from protobuf field: int32 category_id = 4
+     * @generated from protobuf field: optional int32 category_id = 4
      */
-    categoryId: number;
+    categoryId?: number;
     /**
-     * @generated from protobuf field: int32 account_id = 5
+     * @generated from protobuf field: optional int32 account_id = 5
      */
-    accountId: number;
+    accountId?: number;
     /**
-     * @generated from protobuf field: int64 amount_nanos = 6
+     * @generated from protobuf field: optional int64 amount_nanos = 6
      */
-    amountNanos: bigint;
+    amountNanos?: bigint;
     /**
-     * @generated from protobuf field: bool is_shared = 7
+     * @generated from protobuf field: optional bool is_shared = 7
      */
-    isShared: boolean;
+    isShared?: boolean;
     /**
      * @generated from protobuf field: optional string companion = 8
      */
     companion?: string;
     /**
-     * @generated from protobuf field: int64 own_share_nanos = 9
+     * @generated from protobuf field: optional int64 own_share_nanos = 9
      */
-    ownShareNanos: bigint;
+    ownShareNanos?: bigint;
     /**
      * For refund linking.
      *
@@ -973,37 +984,37 @@ export interface IncomeFormInput {
     parentTransactionId?: number;
 }
 /**
- * @generated from protobuf message prosper.v1.TransferFormInput
+ * @generated from protobuf message prosper.v1.TransferDraft
  */
-export interface TransferFormInput {
+export interface TransferDraft {
     /**
      * @generated from protobuf field: google.protobuf.Timestamp timestamp = 1
      */
     timestamp?: Timestamp;
     /**
-     * @generated from protobuf field: string description = 2
+     * @generated from protobuf field: optional string description = 2
      */
-    description: string;
+    description?: string;
     /**
      * @generated from protobuf field: optional int32 category_id = 3
      */
     categoryId?: number;
     /**
-     * @generated from protobuf field: int32 from_account_id = 4
+     * @generated from protobuf field: optional int32 from_account_id = 4
      */
-    fromAccountId: number;
+    fromAccountId?: number;
     /**
-     * @generated from protobuf field: int32 to_account_id = 5
+     * @generated from protobuf field: optional int32 to_account_id = 5
      */
-    toAccountId: number;
+    toAccountId?: number;
     /**
-     * @generated from protobuf field: int64 amount_sent_nanos = 6
+     * @generated from protobuf field: optional int64 amount_sent_nanos = 6
      */
-    amountSentNanos: bigint;
+    amountSentNanos?: bigint;
     /**
-     * @generated from protobuf field: int64 amount_received_nanos = 7
+     * @generated from protobuf field: optional int64 amount_received_nanos = 7
      */
-    amountReceivedNanos: bigint;
+    amountReceivedNanos?: bigint;
 }
 /**
  * @generated from protobuf message prosper.v1.WriteTransactionFormResponse
@@ -4189,19 +4200,14 @@ class WriteTransactionFormRequest$Type extends MessageType<WriteTransactionFormR
     constructor() {
         super("prosper.v1.WriteTransactionFormRequest", [
             { no: 1, name: "transaction_id_to_supersede", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "tag_names", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "draft", kind: "message", T: () => TransactionDraft },
             { no: 3, name: "origins", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => OriginKey },
-            { no: 4, name: "expense", kind: "message", oneof: "form", T: () => ExpenseFormInput },
-            { no: 5, name: "income", kind: "message", oneof: "form", T: () => IncomeFormInput },
-            { no: 6, name: "transfer", kind: "message", oneof: "form", T: () => TransferFormInput },
-            { no: 7, name: "session_id", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+            { no: 4, name: "session_id", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<WriteTransactionFormRequest>): WriteTransactionFormRequest {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.tagNames = [];
         message.origins = [];
-        message.form = { oneofKind: undefined };
         message.sessionId = "";
         if (value !== undefined)
             reflectionMergePartial<WriteTransactionFormRequest>(this, message, value);
@@ -4215,31 +4221,13 @@ class WriteTransactionFormRequest$Type extends MessageType<WriteTransactionFormR
                 case /* optional int32 transaction_id_to_supersede */ 1:
                     message.transactionIdToSupersede = reader.int32();
                     break;
-                case /* repeated string tag_names */ 2:
-                    message.tagNames.push(reader.string());
+                case /* prosper.v1.TransactionDraft draft */ 2:
+                    message.draft = TransactionDraft.internalBinaryRead(reader, reader.uint32(), options, message.draft);
                     break;
                 case /* repeated prosper.v1.OriginKey origins */ 3:
                     message.origins.push(OriginKey.internalBinaryRead(reader, reader.uint32(), options));
                     break;
-                case /* prosper.v1.ExpenseFormInput expense */ 4:
-                    message.form = {
-                        oneofKind: "expense",
-                        expense: ExpenseFormInput.internalBinaryRead(reader, reader.uint32(), options, (message.form as any).expense)
-                    };
-                    break;
-                case /* prosper.v1.IncomeFormInput income */ 5:
-                    message.form = {
-                        oneofKind: "income",
-                        income: IncomeFormInput.internalBinaryRead(reader, reader.uint32(), options, (message.form as any).income)
-                    };
-                    break;
-                case /* prosper.v1.TransferFormInput transfer */ 6:
-                    message.form = {
-                        oneofKind: "transfer",
-                        transfer: TransferFormInput.internalBinaryRead(reader, reader.uint32(), options, (message.form as any).transfer)
-                    };
-                    break;
-                case /* string session_id */ 7:
+                case /* string session_id */ 4:
                     message.sessionId = reader.string();
                     break;
                 default:
@@ -4257,24 +4245,15 @@ class WriteTransactionFormRequest$Type extends MessageType<WriteTransactionFormR
         /* optional int32 transaction_id_to_supersede = 1; */
         if (message.transactionIdToSupersede !== undefined)
             writer.tag(1, WireType.Varint).int32(message.transactionIdToSupersede);
-        /* repeated string tag_names = 2; */
-        for (let i = 0; i < message.tagNames.length; i++)
-            writer.tag(2, WireType.LengthDelimited).string(message.tagNames[i]);
+        /* prosper.v1.TransactionDraft draft = 2; */
+        if (message.draft)
+            TransactionDraft.internalBinaryWrite(message.draft, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
         /* repeated prosper.v1.OriginKey origins = 3; */
         for (let i = 0; i < message.origins.length; i++)
             OriginKey.internalBinaryWrite(message.origins[i], writer.tag(3, WireType.LengthDelimited).fork(), options).join();
-        /* prosper.v1.ExpenseFormInput expense = 4; */
-        if (message.form.oneofKind === "expense")
-            ExpenseFormInput.internalBinaryWrite(message.form.expense, writer.tag(4, WireType.LengthDelimited).fork(), options).join();
-        /* prosper.v1.IncomeFormInput income = 5; */
-        if (message.form.oneofKind === "income")
-            IncomeFormInput.internalBinaryWrite(message.form.income, writer.tag(5, WireType.LengthDelimited).fork(), options).join();
-        /* prosper.v1.TransferFormInput transfer = 6; */
-        if (message.form.oneofKind === "transfer")
-            TransferFormInput.internalBinaryWrite(message.form.transfer, writer.tag(6, WireType.LengthDelimited).fork(), options).join();
-        /* string session_id = 7; */
+        /* string session_id = 4; */
         if (message.sessionId !== "")
-            writer.tag(7, WireType.LengthDelimited).string(message.sessionId);
+            writer.tag(4, WireType.LengthDelimited).string(message.sessionId);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -4286,37 +4265,109 @@ class WriteTransactionFormRequest$Type extends MessageType<WriteTransactionFormR
  */
 export const WriteTransactionFormRequest = new WriteTransactionFormRequest$Type();
 // @generated message type with reflection information, may provide speed optimized methods
-class ExpenseFormInput$Type extends MessageType<ExpenseFormInput> {
+class TransactionDraft$Type extends MessageType<TransactionDraft> {
     constructor() {
-        super("prosper.v1.ExpenseFormInput", [
+        super("prosper.v1.TransactionDraft", [
+            { no: 1, name: "tag_names", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "expense", kind: "message", oneof: "variant", T: () => ExpenseDraft },
+            { no: 3, name: "income", kind: "message", oneof: "variant", T: () => IncomeDraft },
+            { no: 4, name: "transfer", kind: "message", oneof: "variant", T: () => TransferDraft }
+        ]);
+    }
+    create(value?: PartialMessage<TransactionDraft>): TransactionDraft {
+        const message = globalThis.Object.create((this.messagePrototype!));
+        message.tagNames = [];
+        message.variant = { oneofKind: undefined };
+        if (value !== undefined)
+            reflectionMergePartial<TransactionDraft>(this, message, value);
+        return message;
+    }
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: TransactionDraft): TransactionDraft {
+        let message = target ?? this.create(), end = reader.pos + length;
+        while (reader.pos < end) {
+            let [fieldNo, wireType] = reader.tag();
+            switch (fieldNo) {
+                case /* repeated string tag_names */ 1:
+                    message.tagNames.push(reader.string());
+                    break;
+                case /* prosper.v1.ExpenseDraft expense */ 2:
+                    message.variant = {
+                        oneofKind: "expense",
+                        expense: ExpenseDraft.internalBinaryRead(reader, reader.uint32(), options, (message.variant as any).expense)
+                    };
+                    break;
+                case /* prosper.v1.IncomeDraft income */ 3:
+                    message.variant = {
+                        oneofKind: "income",
+                        income: IncomeDraft.internalBinaryRead(reader, reader.uint32(), options, (message.variant as any).income)
+                    };
+                    break;
+                case /* prosper.v1.TransferDraft transfer */ 4:
+                    message.variant = {
+                        oneofKind: "transfer",
+                        transfer: TransferDraft.internalBinaryRead(reader, reader.uint32(), options, (message.variant as any).transfer)
+                    };
+                    break;
+                default:
+                    let u = options.readUnknownField;
+                    if (u === "throw")
+                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
+                    let d = reader.skip(wireType);
+                    if (u !== false)
+                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
+            }
+        }
+        return message;
+    }
+    internalBinaryWrite(message: TransactionDraft, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* repeated string tag_names = 1; */
+        for (let i = 0; i < message.tagNames.length; i++)
+            writer.tag(1, WireType.LengthDelimited).string(message.tagNames[i]);
+        /* prosper.v1.ExpenseDraft expense = 2; */
+        if (message.variant.oneofKind === "expense")
+            ExpenseDraft.internalBinaryWrite(message.variant.expense, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
+        /* prosper.v1.IncomeDraft income = 3; */
+        if (message.variant.oneofKind === "income")
+            IncomeDraft.internalBinaryWrite(message.variant.income, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* prosper.v1.TransferDraft transfer = 4; */
+        if (message.variant.oneofKind === "transfer")
+            TransferDraft.internalBinaryWrite(message.variant.transfer, writer.tag(4, WireType.LengthDelimited).fork(), options).join();
+        let u = options.writeUnknownFields;
+        if (u !== false)
+            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
+        return writer;
+    }
+}
+/**
+ * @generated MessageType for protobuf message prosper.v1.TransactionDraft
+ */
+export const TransactionDraft = new TransactionDraft$Type();
+// @generated message type with reflection information, may provide speed optimized methods
+class ExpenseDraft$Type extends MessageType<ExpenseDraft> {
+    constructor() {
+        super("prosper.v1.ExpenseDraft", [
             { no: 1, name: "timestamp", kind: "message", T: () => Timestamp },
-            { no: 2, name: "description", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 3, name: "vendor", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 4, name: "category_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
+            { no: 2, name: "description", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 3, name: "vendor", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 4, name: "category_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
             { no: 5, name: "account_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
             { no: 6, name: "currency", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
             { no: 7, name: "payer", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
             { no: 8, name: "companion", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
-            { no: 9, name: "amount_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
-            { no: 10, name: "own_share_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
+            { no: 9, name: "amount_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
+            { no: 10, name: "own_share_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
             { no: 11, name: "trip_name", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
-            { no: 12, name: "sharing_type", kind: "enum", T: () => ["prosper.v1.SharingType", SharingType, "SHARING_TYPE_"] },
-            { no: 13, name: "repayment", kind: "message", T: () => RepaymentInput }
+            { no: 12, name: "sharing_type", kind: "enum", opt: true, T: () => ["prosper.v1.SharingType", SharingType, "SHARING_TYPE_"] },
+            { no: 13, name: "repayment", kind: "message", T: () => RepaymentDraft }
         ]);
     }
-    create(value?: PartialMessage<ExpenseFormInput>): ExpenseFormInput {
+    create(value?: PartialMessage<ExpenseDraft>): ExpenseDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.description = "";
-        message.vendor = "";
-        message.categoryId = 0;
-        message.amountNanos = 0n;
-        message.ownShareNanos = 0n;
-        message.sharingType = 0;
         if (value !== undefined)
-            reflectionMergePartial<ExpenseFormInput>(this, message, value);
+            reflectionMergePartial<ExpenseDraft>(this, message, value);
         return message;
     }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: ExpenseFormInput): ExpenseFormInput {
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: ExpenseDraft): ExpenseDraft {
         let message = target ?? this.create(), end = reader.pos + length;
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
@@ -4324,13 +4375,13 @@ class ExpenseFormInput$Type extends MessageType<ExpenseFormInput> {
                 case /* google.protobuf.Timestamp timestamp */ 1:
                     message.timestamp = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.timestamp);
                     break;
-                case /* string description */ 2:
+                case /* optional string description */ 2:
                     message.description = reader.string();
                     break;
-                case /* string vendor */ 3:
+                case /* optional string vendor */ 3:
                     message.vendor = reader.string();
                     break;
-                case /* int32 category_id */ 4:
+                case /* optional int32 category_id */ 4:
                     message.categoryId = reader.int32();
                     break;
                 case /* optional int32 account_id */ 5:
@@ -4345,20 +4396,20 @@ class ExpenseFormInput$Type extends MessageType<ExpenseFormInput> {
                 case /* optional string companion */ 8:
                     message.companion = reader.string();
                     break;
-                case /* int64 amount_nanos */ 9:
+                case /* optional int64 amount_nanos */ 9:
                     message.amountNanos = reader.int64().toBigInt();
                     break;
-                case /* int64 own_share_nanos */ 10:
+                case /* optional int64 own_share_nanos */ 10:
                     message.ownShareNanos = reader.int64().toBigInt();
                     break;
                 case /* optional string trip_name */ 11:
                     message.tripName = reader.string();
                     break;
-                case /* prosper.v1.SharingType sharing_type */ 12:
+                case /* optional prosper.v1.SharingType sharing_type */ 12:
                     message.sharingType = reader.int32();
                     break;
-                case /* optional prosper.v1.RepaymentInput repayment */ 13:
-                    message.repayment = RepaymentInput.internalBinaryRead(reader, reader.uint32(), options, message.repayment);
+                case /* optional prosper.v1.RepaymentDraft repayment */ 13:
+                    message.repayment = RepaymentDraft.internalBinaryRead(reader, reader.uint32(), options, message.repayment);
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -4371,18 +4422,18 @@ class ExpenseFormInput$Type extends MessageType<ExpenseFormInput> {
         }
         return message;
     }
-    internalBinaryWrite(message: ExpenseFormInput, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+    internalBinaryWrite(message: ExpenseDraft, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
         /* google.protobuf.Timestamp timestamp = 1; */
         if (message.timestamp)
             Timestamp.internalBinaryWrite(message.timestamp, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
-        /* string description = 2; */
-        if (message.description !== "")
+        /* optional string description = 2; */
+        if (message.description !== undefined)
             writer.tag(2, WireType.LengthDelimited).string(message.description);
-        /* string vendor = 3; */
-        if (message.vendor !== "")
+        /* optional string vendor = 3; */
+        if (message.vendor !== undefined)
             writer.tag(3, WireType.LengthDelimited).string(message.vendor);
-        /* int32 category_id = 4; */
-        if (message.categoryId !== 0)
+        /* optional int32 category_id = 4; */
+        if (message.categoryId !== undefined)
             writer.tag(4, WireType.Varint).int32(message.categoryId);
         /* optional int32 account_id = 5; */
         if (message.accountId !== undefined)
@@ -4396,21 +4447,21 @@ class ExpenseFormInput$Type extends MessageType<ExpenseFormInput> {
         /* optional string companion = 8; */
         if (message.companion !== undefined)
             writer.tag(8, WireType.LengthDelimited).string(message.companion);
-        /* int64 amount_nanos = 9; */
-        if (message.amountNanos !== 0n)
+        /* optional int64 amount_nanos = 9; */
+        if (message.amountNanos !== undefined)
             writer.tag(9, WireType.Varint).int64(message.amountNanos);
-        /* int64 own_share_nanos = 10; */
-        if (message.ownShareNanos !== 0n)
+        /* optional int64 own_share_nanos = 10; */
+        if (message.ownShareNanos !== undefined)
             writer.tag(10, WireType.Varint).int64(message.ownShareNanos);
         /* optional string trip_name = 11; */
         if (message.tripName !== undefined)
             writer.tag(11, WireType.LengthDelimited).string(message.tripName);
-        /* prosper.v1.SharingType sharing_type = 12; */
-        if (message.sharingType !== 0)
+        /* optional prosper.v1.SharingType sharing_type = 12; */
+        if (message.sharingType !== undefined)
             writer.tag(12, WireType.Varint).int32(message.sharingType);
-        /* optional prosper.v1.RepaymentInput repayment = 13; */
+        /* optional prosper.v1.RepaymentDraft repayment = 13; */
         if (message.repayment)
-            RepaymentInput.internalBinaryWrite(message.repayment, writer.tag(13, WireType.LengthDelimited).fork(), options).join();
+            RepaymentDraft.internalBinaryWrite(message.repayment, writer.tag(13, WireType.LengthDelimited).fork(), options).join();
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -4418,38 +4469,36 @@ class ExpenseFormInput$Type extends MessageType<ExpenseFormInput> {
     }
 }
 /**
- * @generated MessageType for protobuf message prosper.v1.ExpenseFormInput
+ * @generated MessageType for protobuf message prosper.v1.ExpenseDraft
  */
-export const ExpenseFormInput = new ExpenseFormInput$Type();
+export const ExpenseDraft = new ExpenseDraft$Type();
 // @generated message type with reflection information, may provide speed optimized methods
-class RepaymentInput$Type extends MessageType<RepaymentInput> {
+class RepaymentDraft$Type extends MessageType<RepaymentDraft> {
     constructor() {
-        super("prosper.v1.RepaymentInput", [
-            { no: 1, name: "account_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
+        super("prosper.v1.RepaymentDraft", [
+            { no: 1, name: "account_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
             { no: 2, name: "timestamp", kind: "message", T: () => Timestamp },
-            { no: 3, name: "category_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ }
+            { no: 3, name: "category_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ }
         ]);
     }
-    create(value?: PartialMessage<RepaymentInput>): RepaymentInput {
+    create(value?: PartialMessage<RepaymentDraft>): RepaymentDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.accountId = 0;
-        message.categoryId = 0;
         if (value !== undefined)
-            reflectionMergePartial<RepaymentInput>(this, message, value);
+            reflectionMergePartial<RepaymentDraft>(this, message, value);
         return message;
     }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RepaymentInput): RepaymentInput {
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: RepaymentDraft): RepaymentDraft {
         let message = target ?? this.create(), end = reader.pos + length;
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
             switch (fieldNo) {
-                case /* int32 account_id */ 1:
+                case /* optional int32 account_id */ 1:
                     message.accountId = reader.int32();
                     break;
                 case /* google.protobuf.Timestamp timestamp */ 2:
                     message.timestamp = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.timestamp);
                     break;
-                case /* int32 category_id */ 3:
+                case /* optional int32 category_id */ 3:
                     message.categoryId = reader.int32();
                     break;
                 default:
@@ -4463,15 +4512,15 @@ class RepaymentInput$Type extends MessageType<RepaymentInput> {
         }
         return message;
     }
-    internalBinaryWrite(message: RepaymentInput, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 account_id = 1; */
-        if (message.accountId !== 0)
+    internalBinaryWrite(message: RepaymentDraft, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* optional int32 account_id = 1; */
+        if (message.accountId !== undefined)
             writer.tag(1, WireType.Varint).int32(message.accountId);
         /* google.protobuf.Timestamp timestamp = 2; */
         if (message.timestamp)
             Timestamp.internalBinaryWrite(message.timestamp, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
-        /* int32 category_id = 3; */
-        if (message.categoryId !== 0)
+        /* optional int32 category_id = 3; */
+        if (message.categoryId !== undefined)
             writer.tag(3, WireType.Varint).int32(message.categoryId);
         let u = options.writeUnknownFields;
         if (u !== false)
@@ -4480,39 +4529,32 @@ class RepaymentInput$Type extends MessageType<RepaymentInput> {
     }
 }
 /**
- * @generated MessageType for protobuf message prosper.v1.RepaymentInput
+ * @generated MessageType for protobuf message prosper.v1.RepaymentDraft
  */
-export const RepaymentInput = new RepaymentInput$Type();
+export const RepaymentDraft = new RepaymentDraft$Type();
 // @generated message type with reflection information, may provide speed optimized methods
-class IncomeFormInput$Type extends MessageType<IncomeFormInput> {
+class IncomeDraft$Type extends MessageType<IncomeDraft> {
     constructor() {
-        super("prosper.v1.IncomeFormInput", [
+        super("prosper.v1.IncomeDraft", [
             { no: 1, name: "timestamp", kind: "message", T: () => Timestamp },
-            { no: 2, name: "description", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 3, name: "payer", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
-            { no: 4, name: "category_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 5, name: "account_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 6, name: "amount_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
-            { no: 7, name: "is_shared", kind: "scalar", T: 8 /*ScalarType.BOOL*/ },
+            { no: 2, name: "description", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 3, name: "payer", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
+            { no: 4, name: "category_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 5, name: "account_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 6, name: "amount_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
+            { no: 7, name: "is_shared", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
             { no: 8, name: "companion", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
-            { no: 9, name: "own_share_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
+            { no: 9, name: "own_share_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
             { no: 10, name: "parent_transaction_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ }
         ]);
     }
-    create(value?: PartialMessage<IncomeFormInput>): IncomeFormInput {
+    create(value?: PartialMessage<IncomeDraft>): IncomeDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.description = "";
-        message.payer = "";
-        message.categoryId = 0;
-        message.accountId = 0;
-        message.amountNanos = 0n;
-        message.isShared = false;
-        message.ownShareNanos = 0n;
         if (value !== undefined)
-            reflectionMergePartial<IncomeFormInput>(this, message, value);
+            reflectionMergePartial<IncomeDraft>(this, message, value);
         return message;
     }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: IncomeFormInput): IncomeFormInput {
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: IncomeDraft): IncomeDraft {
         let message = target ?? this.create(), end = reader.pos + length;
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
@@ -4520,28 +4562,28 @@ class IncomeFormInput$Type extends MessageType<IncomeFormInput> {
                 case /* google.protobuf.Timestamp timestamp */ 1:
                     message.timestamp = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.timestamp);
                     break;
-                case /* string description */ 2:
+                case /* optional string description */ 2:
                     message.description = reader.string();
                     break;
-                case /* string payer */ 3:
+                case /* optional string payer */ 3:
                     message.payer = reader.string();
                     break;
-                case /* int32 category_id */ 4:
+                case /* optional int32 category_id */ 4:
                     message.categoryId = reader.int32();
                     break;
-                case /* int32 account_id */ 5:
+                case /* optional int32 account_id */ 5:
                     message.accountId = reader.int32();
                     break;
-                case /* int64 amount_nanos */ 6:
+                case /* optional int64 amount_nanos */ 6:
                     message.amountNanos = reader.int64().toBigInt();
                     break;
-                case /* bool is_shared */ 7:
+                case /* optional bool is_shared */ 7:
                     message.isShared = reader.bool();
                     break;
                 case /* optional string companion */ 8:
                     message.companion = reader.string();
                     break;
-                case /* int64 own_share_nanos */ 9:
+                case /* optional int64 own_share_nanos */ 9:
                     message.ownShareNanos = reader.int64().toBigInt();
                     break;
                 case /* optional int32 parent_transaction_id */ 10:
@@ -4558,33 +4600,33 @@ class IncomeFormInput$Type extends MessageType<IncomeFormInput> {
         }
         return message;
     }
-    internalBinaryWrite(message: IncomeFormInput, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+    internalBinaryWrite(message: IncomeDraft, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
         /* google.protobuf.Timestamp timestamp = 1; */
         if (message.timestamp)
             Timestamp.internalBinaryWrite(message.timestamp, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
-        /* string description = 2; */
-        if (message.description !== "")
+        /* optional string description = 2; */
+        if (message.description !== undefined)
             writer.tag(2, WireType.LengthDelimited).string(message.description);
-        /* string payer = 3; */
-        if (message.payer !== "")
+        /* optional string payer = 3; */
+        if (message.payer !== undefined)
             writer.tag(3, WireType.LengthDelimited).string(message.payer);
-        /* int32 category_id = 4; */
-        if (message.categoryId !== 0)
+        /* optional int32 category_id = 4; */
+        if (message.categoryId !== undefined)
             writer.tag(4, WireType.Varint).int32(message.categoryId);
-        /* int32 account_id = 5; */
-        if (message.accountId !== 0)
+        /* optional int32 account_id = 5; */
+        if (message.accountId !== undefined)
             writer.tag(5, WireType.Varint).int32(message.accountId);
-        /* int64 amount_nanos = 6; */
-        if (message.amountNanos !== 0n)
+        /* optional int64 amount_nanos = 6; */
+        if (message.amountNanos !== undefined)
             writer.tag(6, WireType.Varint).int64(message.amountNanos);
-        /* bool is_shared = 7; */
-        if (message.isShared !== false)
+        /* optional bool is_shared = 7; */
+        if (message.isShared !== undefined)
             writer.tag(7, WireType.Varint).bool(message.isShared);
         /* optional string companion = 8; */
         if (message.companion !== undefined)
             writer.tag(8, WireType.LengthDelimited).string(message.companion);
-        /* int64 own_share_nanos = 9; */
-        if (message.ownShareNanos !== 0n)
+        /* optional int64 own_share_nanos = 9; */
+        if (message.ownShareNanos !== undefined)
             writer.tag(9, WireType.Varint).int64(message.ownShareNanos);
         /* optional int32 parent_transaction_id = 10; */
         if (message.parentTransactionId !== undefined)
@@ -4596,34 +4638,29 @@ class IncomeFormInput$Type extends MessageType<IncomeFormInput> {
     }
 }
 /**
- * @generated MessageType for protobuf message prosper.v1.IncomeFormInput
+ * @generated MessageType for protobuf message prosper.v1.IncomeDraft
  */
-export const IncomeFormInput = new IncomeFormInput$Type();
+export const IncomeDraft = new IncomeDraft$Type();
 // @generated message type with reflection information, may provide speed optimized methods
-class TransferFormInput$Type extends MessageType<TransferFormInput> {
+class TransferDraft$Type extends MessageType<TransferDraft> {
     constructor() {
-        super("prosper.v1.TransferFormInput", [
+        super("prosper.v1.TransferDraft", [
             { no: 1, name: "timestamp", kind: "message", T: () => Timestamp },
-            { no: 2, name: "description", kind: "scalar", T: 9 /*ScalarType.STRING*/ },
+            { no: 2, name: "description", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
             { no: 3, name: "category_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
-            { no: 4, name: "from_account_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 5, name: "to_account_id", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 6, name: "amount_sent_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
-            { no: 7, name: "amount_received_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ }
+            { no: 4, name: "from_account_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 5, name: "to_account_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 6, name: "amount_sent_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
+            { no: 7, name: "amount_received_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ }
         ]);
     }
-    create(value?: PartialMessage<TransferFormInput>): TransferFormInput {
+    create(value?: PartialMessage<TransferDraft>): TransferDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.description = "";
-        message.fromAccountId = 0;
-        message.toAccountId = 0;
-        message.amountSentNanos = 0n;
-        message.amountReceivedNanos = 0n;
         if (value !== undefined)
-            reflectionMergePartial<TransferFormInput>(this, message, value);
+            reflectionMergePartial<TransferDraft>(this, message, value);
         return message;
     }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: TransferFormInput): TransferFormInput {
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: TransferDraft): TransferDraft {
         let message = target ?? this.create(), end = reader.pos + length;
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
@@ -4631,22 +4668,22 @@ class TransferFormInput$Type extends MessageType<TransferFormInput> {
                 case /* google.protobuf.Timestamp timestamp */ 1:
                     message.timestamp = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.timestamp);
                     break;
-                case /* string description */ 2:
+                case /* optional string description */ 2:
                     message.description = reader.string();
                     break;
                 case /* optional int32 category_id */ 3:
                     message.categoryId = reader.int32();
                     break;
-                case /* int32 from_account_id */ 4:
+                case /* optional int32 from_account_id */ 4:
                     message.fromAccountId = reader.int32();
                     break;
-                case /* int32 to_account_id */ 5:
+                case /* optional int32 to_account_id */ 5:
                     message.toAccountId = reader.int32();
                     break;
-                case /* int64 amount_sent_nanos */ 6:
+                case /* optional int64 amount_sent_nanos */ 6:
                     message.amountSentNanos = reader.int64().toBigInt();
                     break;
-                case /* int64 amount_received_nanos */ 7:
+                case /* optional int64 amount_received_nanos */ 7:
                     message.amountReceivedNanos = reader.int64().toBigInt();
                     break;
                 default:
@@ -4660,27 +4697,27 @@ class TransferFormInput$Type extends MessageType<TransferFormInput> {
         }
         return message;
     }
-    internalBinaryWrite(message: TransferFormInput, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+    internalBinaryWrite(message: TransferDraft, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
         /* google.protobuf.Timestamp timestamp = 1; */
         if (message.timestamp)
             Timestamp.internalBinaryWrite(message.timestamp, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
-        /* string description = 2; */
-        if (message.description !== "")
+        /* optional string description = 2; */
+        if (message.description !== undefined)
             writer.tag(2, WireType.LengthDelimited).string(message.description);
         /* optional int32 category_id = 3; */
         if (message.categoryId !== undefined)
             writer.tag(3, WireType.Varint).int32(message.categoryId);
-        /* int32 from_account_id = 4; */
-        if (message.fromAccountId !== 0)
+        /* optional int32 from_account_id = 4; */
+        if (message.fromAccountId !== undefined)
             writer.tag(4, WireType.Varint).int32(message.fromAccountId);
-        /* int32 to_account_id = 5; */
-        if (message.toAccountId !== 0)
+        /* optional int32 to_account_id = 5; */
+        if (message.toAccountId !== undefined)
             writer.tag(5, WireType.Varint).int32(message.toAccountId);
-        /* int64 amount_sent_nanos = 6; */
-        if (message.amountSentNanos !== 0n)
+        /* optional int64 amount_sent_nanos = 6; */
+        if (message.amountSentNanos !== undefined)
             writer.tag(6, WireType.Varint).int64(message.amountSentNanos);
-        /* int64 amount_received_nanos = 7; */
-        if (message.amountReceivedNanos !== 0n)
+        /* optional int64 amount_received_nanos = 7; */
+        if (message.amountReceivedNanos !== undefined)
             writer.tag(7, WireType.Varint).int64(message.amountReceivedNanos);
         let u = options.writeUnknownFields;
         if (u !== false)
@@ -4689,9 +4726,9 @@ class TransferFormInput$Type extends MessageType<TransferFormInput> {
     }
 }
 /**
- * @generated MessageType for protobuf message prosper.v1.TransferFormInput
+ * @generated MessageType for protobuf message prosper.v1.TransferDraft
  */
-export const TransferFormInput = new TransferFormInput$Type();
+export const TransferDraft = new TransferDraft$Type();
 // @generated message type with reflection information, may provide speed optimized methods
 class WriteTransactionFormResponse$Type extends MessageType<WriteTransactionFormResponse> {
     constructor() {

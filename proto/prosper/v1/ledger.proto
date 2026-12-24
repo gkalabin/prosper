@@ -359,23 +359,28 @@ message WriteTransactionFormRequest {
   // When set, the existing transaction is superseded by the new
   // version. iid carries over so the user-facing stable id is kept.
   optional int32 transaction_id_to_supersede = 1;
-  // Tag names to attach. Names not yet present are created.
-  repeated string tag_names = 2;
+  TransactionDraft draft = 2;
   // Events this submission records.
   repeated OriginKey origins = 3;
-  oneof form {
-    ExpenseFormInput expense = 4;
-    IncomeFormInput income = 5;
-    TransferFormInput transfer = 6;
-  }
-  string session_id = 7;
+  string session_id = 4;
 }
 
-message ExpenseFormInput {
+// TransactionDraft holds partial or complete values for a transaction.
+message TransactionDraft {
+  // Tag names to attach. Names not yet present are created on write.
+  repeated string tag_names = 1;
+  oneof variant {
+    ExpenseDraft expense = 2;
+    IncomeDraft income = 3;
+    TransferDraft transfer = 4;
+  }
+}
+
+message ExpenseDraft {
   google.protobuf.Timestamp timestamp = 1;
-  string description = 2;
-  string vendor = 3;
-  int32 category_id = 4;
+  optional string description = 2;
+  optional string vendor = 3;
+  optional int32 category_id = 4;
   // Required for paid_self_*. Absent for paid_other_*.
   optional int32 account_id = 5;
   // Required for paid_other_*. Absent for paid_self_*.
@@ -384,43 +389,43 @@ message ExpenseFormInput {
   optional string payer = 7;
   // Required when shared.
   optional string companion = 8;
-  int64 amount_nanos = 9;
-  int64 own_share_nanos = 10;
+  optional int64 amount_nanos = 9;
+  optional int64 own_share_nanos = 10;
   // Trip name. Created if missing for the user.
   optional string trip_name = 11;
-  SharingType sharing_type = 12;
-  // Repayment info, only populated when sharing_type = SHARING_TYPE_PAID_OTHER_REPAID.
-  optional RepaymentInput repayment = 13;
+  optional SharingType sharing_type = 12;
+  // Repayment details when sharing_type = SHARING_TYPE_PAID_OTHER_REPAID.
+  optional RepaymentDraft repayment = 13;
 }
 
-message RepaymentInput {
-  int32 account_id = 1;
+message RepaymentDraft {
+  optional int32 account_id = 1;
   google.protobuf.Timestamp timestamp = 2;
-  int32 category_id = 3;
+  optional int32 category_id = 3;
 }
 
-message IncomeFormInput {
+message IncomeDraft {
   google.protobuf.Timestamp timestamp = 1;
-  string description = 2;
-  string payer = 3;
-  int32 category_id = 4;
-  int32 account_id = 5;
-  int64 amount_nanos = 6;
-  bool is_shared = 7;
+  optional string description = 2;
+  optional string payer = 3;
+  optional int32 category_id = 4;
+  optional int32 account_id = 5;
+  optional int64 amount_nanos = 6;
+  optional bool is_shared = 7;
   optional string companion = 8;
-  int64 own_share_nanos = 9;
+  optional int64 own_share_nanos = 9;
   // For refund linking.
   optional int32 parent_transaction_id = 10;
 }
 
-message TransferFormInput {
+message TransferDraft {
   google.protobuf.Timestamp timestamp = 1;
-  string description = 2;
+  optional string description = 2;
   optional int32 category_id = 3;
-  int32 from_account_id = 4;
-  int32 to_account_id = 5;
-  int64 amount_sent_nanos = 6;
-  int64 amount_received_nanos = 7;
+  optional int32 from_account_id = 4;
+  optional int32 to_account_id = 5;
+  optional int64 amount_sent_nanos = 6;
+  optional int64 amount_received_nanos = 7;
 }
 
 message WriteTransactionFormResponse { int32 transaction_id = 1; }

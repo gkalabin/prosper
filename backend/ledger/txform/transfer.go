@@ -10,26 +10,38 @@ import (
 	"prosper/userdb"
 )
 
-func writeTransfer(ctx context.Context, tx *userdb.Tx, userID int32, req *prosperv1.WriteTransactionFormRequest, iid int32, accts *[]model.LedgerAccount, t *prosperv1.TransferFormInput) (int64, error) {
+func writeTransfer(ctx context.Context, tx *userdb.Tx, userID int32, req *prosperv1.WriteTransactionFormRequest, iid int32, accts *[]model.LedgerAccount, t *prosperv1.TransferDraft) (int64, error) {
 	if t == nil {
-		return 0, errors.New("transfer form required")
+		return 0, errors.New("transfer draft required")
 	}
 	if t.Timestamp == nil {
 		return 0, errors.New("transfer.timestamp required")
 	}
-	fromAsset, err := common.MustFindAsset(*accts, t.FromAccountId)
+	if t.FromAccountId == nil {
+		return 0, errors.New("transfer.from_account_id required")
+	}
+	if t.ToAccountId == nil {
+		return 0, errors.New("transfer.to_account_id required")
+	}
+	if t.AmountSentNanos == nil {
+		return 0, errors.New("transfer.amount_sent_nanos required")
+	}
+	if t.AmountReceivedNanos == nil {
+		return 0, errors.New("transfer.amount_received_nanos required")
+	}
+	fromAsset, err := common.MustFindAsset(*accts, *t.FromAccountId)
 	if err != nil {
 		return 0, err
 	}
-	toAsset, err := common.MustFindAsset(*accts, t.ToAccountId)
+	toAsset, err := common.MustFindAsset(*accts, *t.ToAccountId)
 	if err != nil {
 		return 0, err
 	}
-	fromUnit, err := common.LoadBankAccountUnit(ctx, tx, userID, t.FromAccountId)
+	fromUnit, err := common.LoadBankAccountUnit(ctx, tx, userID, *t.FromAccountId)
 	if err != nil {
 		return 0, err
 	}
-	toUnit, err := common.LoadBankAccountUnit(ctx, tx, userID, t.ToAccountId)
+	toUnit, err := common.LoadBankAccountUnit(ctx, tx, userID, *t.ToAccountId)
 	if err != nil {
 		return 0, err
 	}
@@ -41,7 +53,7 @@ func writeTransfer(ctx context.Context, tx *userdb.Tx, userID int32, req *prospe
 		UserID:       userID,
 		IID:          iid,
 		Timestamp:    t.Timestamp.AsTime(),
-		Note:         t.Description,
+		Note:         t.GetDescription(),
 		Type:         model.TransactionTransfer,
 		CategoryID:   t.CategoryId,
 		SupersedesID: req.TransactionIdToSupersede,
@@ -60,11 +72,11 @@ func writeTransfer(ctx context.Context, tx *userdb.Tx, userID int32, req *prospe
 // two sides share a unit it's a single-currency transfer (two lines);
 // otherwise the CURRENCY_EXCHANGE ledger account is used as the
 // intermediary so the books stay balanced per currency.
-func buildTransferLines(accts []model.LedgerAccount, fromAsset, toAsset model.LedgerAccount, fromUnit, toUnit model.Unit, t *prosperv1.TransferFormInput) ([]model.EntryLine, error) {
+func buildTransferLines(accts []model.LedgerAccount, fromAsset, toAsset model.LedgerAccount, fromUnit, toUnit model.Unit, t *prosperv1.TransferDraft) ([]model.EntryLine, error) {
 	if fromUnit.Matches(toUnit) {
 		return []model.EntryLine{
-			{LedgerAccountID: fromAsset.ID, CurrencyCode: fromUnit.CurrencyCode, StockExchange: fromUnit.StockExchange, StockTicker: fromUnit.StockTicker, AmountNanos: -t.AmountSentNanos},
-			{LedgerAccountID: toAsset.ID, CurrencyCode: toUnit.CurrencyCode, StockExchange: toUnit.StockExchange, StockTicker: toUnit.StockTicker, AmountNanos: t.AmountReceivedNanos},
+			{LedgerAccountID: fromAsset.ID, CurrencyCode: fromUnit.CurrencyCode, StockExchange: fromUnit.StockExchange, StockTicker: fromUnit.StockTicker, AmountNanos: -t.GetAmountSentNanos()},
+			{LedgerAccountID: toAsset.ID, CurrencyCode: toUnit.CurrencyCode, StockExchange: toUnit.StockExchange, StockTicker: toUnit.StockTicker, AmountNanos: t.GetAmountReceivedNanos()},
 		}, nil
 	}
 	fx, err := common.MustFindByType(accts, model.LedgerAccountCurrencyExchange)
@@ -72,9 +84,9 @@ func buildTransferLines(accts []model.LedgerAccount, fromAsset, toAsset model.Le
 		return nil, err
 	}
 	return []model.EntryLine{
-		{LedgerAccountID: fromAsset.ID, CurrencyCode: fromUnit.CurrencyCode, StockExchange: fromUnit.StockExchange, StockTicker: fromUnit.StockTicker, AmountNanos: -t.AmountSentNanos},
-		{LedgerAccountID: fx.ID, CurrencyCode: fromUnit.CurrencyCode, StockExchange: fromUnit.StockExchange, StockTicker: fromUnit.StockTicker, AmountNanos: t.AmountSentNanos},
-		{LedgerAccountID: fx.ID, CurrencyCode: toUnit.CurrencyCode, StockExchange: toUnit.StockExchange, StockTicker: toUnit.StockTicker, AmountNanos: -t.AmountReceivedNanos},
-		{LedgerAccountID: toAsset.ID, CurrencyCode: toUnit.CurrencyCode, StockExchange: toUnit.StockExchange, StockTicker: toUnit.StockTicker, AmountNanos: t.AmountReceivedNanos},
+		{LedgerAccountID: fromAsset.ID, CurrencyCode: fromUnit.CurrencyCode, StockExchange: fromUnit.StockExchange, StockTicker: fromUnit.StockTicker, AmountNanos: -t.GetAmountSentNanos()},
+		{LedgerAccountID: fx.ID, CurrencyCode: fromUnit.CurrencyCode, StockExchange: fromUnit.StockExchange, StockTicker: fromUnit.StockTicker, AmountNanos: t.GetAmountSentNanos()},
+		{LedgerAccountID: fx.ID, CurrencyCode: toUnit.CurrencyCode, StockExchange: toUnit.StockExchange, StockTicker: toUnit.StockTicker, AmountNanos: -t.GetAmountReceivedNanos()},
+		{LedgerAccountID: toAsset.ID, CurrencyCode: toUnit.CurrencyCode, StockExchange: toUnit.StockExchange, StockTicker: toUnit.StockTicker, AmountNanos: t.GetAmountReceivedNanos()},
 	}, nil
 }

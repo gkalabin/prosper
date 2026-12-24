@@ -32,15 +32,27 @@ func expenseTransactionType(st prosperv1.SharingType) (model.TransactionType, er
 	}
 }
 
-func writeExpense(ctx context.Context, tx *userdb.Tx, userID int32, req *prosperv1.WriteTransactionFormRequest, iid int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseFormInput) (int64, error) {
+func writeExpense(ctx context.Context, tx *userdb.Tx, userID int32, req *prosperv1.WriteTransactionFormRequest, iid int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseDraft) (int64, error) {
 	if e == nil {
-		return 0, errors.New("expense form required")
+		return 0, errors.New("expense draft required")
 	}
 	if e.Timestamp == nil {
 		return 0, errors.New("expense.timestamp required")
 	}
+	if e.Vendor == nil {
+		return 0, errors.New("expense.vendor required")
+	}
+	if e.CategoryId == nil {
+		return 0, errors.New("expense.category_id required")
+	}
+	if e.AmountNanos == nil {
+		return 0, errors.New("expense.amount_nanos required")
+	}
+	if e.OwnShareNanos == nil {
+		return 0, errors.New("expense.own_share_nanos required")
+	}
 
-	txType, err := expenseTransactionType(e.SharingType)
+	txType, err := expenseTransactionType(e.GetSharingType())
 	if err != nil {
 		return 0, err
 	}
@@ -60,17 +72,15 @@ func writeExpense(ctx context.Context, tx *userdb.Tx, userID int32, req *prosper
 		payer = e.Payer
 	}
 
-	vendor := e.Vendor
-	categoryID := e.CategoryId
 	row := model.Transaction{
 		UserID:       userID,
 		IID:          iid,
 		Timestamp:    e.Timestamp.AsTime(),
-		Note:         e.Description,
+		Note:         e.GetDescription(),
 		Type:         txType,
-		Vendor:       &vendor,
+		Vendor:       e.Vendor,
 		Payer:        payer,
-		CategoryID:   &categoryID,
+		CategoryID:   e.CategoryId,
 		TripID:       tripID,
 		SupersedesID: req.TransactionIdToSupersede,
 	}
@@ -84,7 +94,7 @@ func writeExpense(ctx context.Context, tx *userdb.Tx, userID int32, req *prosper
 	if err := writeExpenseSplits(ctx, tx, userID, newID, e); err != nil {
 		return 0, err
 	}
-	if e.SharingType == prosperv1.SharingType_SHARING_TYPE_PAID_OTHER_REPAID {
+	if e.GetSharingType() == prosperv1.SharingType_SHARING_TYPE_PAID_OTHER_REPAID {
 		if err := writeRepayment(ctx, tx, userID, req, accts, newID, e); err != nil {
 			return 0, err
 		}
@@ -92,14 +102,14 @@ func writeExpense(ctx context.Context, tx *userdb.Tx, userID int32, req *prosper
 	return newID, nil
 }
 
-func buildExpenseLines(ctx context.Context, tx *userdb.Tx, userID int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseFormInput) ([]model.EntryLine, error) {
-	switch e.SharingType {
+func buildExpenseLines(ctx context.Context, tx *userdb.Tx, userID int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseDraft) ([]model.EntryLine, error) {
+	switch e.GetSharingType() {
 	case prosperv1.SharingType_SHARING_TYPE_PAID_SELF_NOT_SHARED, prosperv1.SharingType_SHARING_TYPE_PAID_SELF_SHARED:
 		return buildPaidSelfLines(ctx, tx, userID, accts, e)
 	case prosperv1.SharingType_SHARING_TYPE_PAID_OTHER_OWED, prosperv1.SharingType_SHARING_TYPE_PAID_OTHER_REPAID:
 		return buildThirdPartyLines(ctx, tx, userID, accts, e)
 	default:
-		return nil, fmt.Errorf("invalid sharing type %v", e.SharingType)
+		return nil, fmt.Errorf("invalid sharing type %v", e.GetSharingType())
 	}
 }
 
@@ -108,7 +118,7 @@ func buildExpenseLines(ctx context.Context, tx *userdb.Tx, userID int32, accts *
 // out, expense in). Shared expenses produce three (asset out, the
 // user's own share into expense, the companion's share into a
 // RECEIVABLE so the books reflect what is owed back).
-func buildPaidSelfLines(ctx context.Context, tx *userdb.Tx, userID int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseFormInput) ([]model.EntryLine, error) {
+func buildPaidSelfLines(ctx context.Context, tx *userdb.Tx, userID int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseDraft) ([]model.EntryLine, error) {
 	if e.AccountId == nil {
 		return nil, errors.New("account_id required for paid_self expense")
 	}
@@ -125,15 +135,15 @@ func buildPaidSelfLines(ctx context.Context, tx *userdb.Tx, userID int32, accts 
 		return nil, err
 	}
 	lines := []model.EntryLine{
-		{LedgerAccountID: asset.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: -e.AmountNanos},
+		{LedgerAccountID: asset.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: -e.GetAmountNanos()},
 	}
-	if e.SharingType == prosperv1.SharingType_SHARING_TYPE_PAID_SELF_NOT_SHARED {
+	if e.GetSharingType() == prosperv1.SharingType_SHARING_TYPE_PAID_SELF_NOT_SHARED {
 		lines = append(lines, model.EntryLine{
 			LedgerAccountID: expenseAcc.ID,
 			CurrencyCode:    unit.CurrencyCode,
 			StockExchange:   unit.StockExchange,
 			StockTicker:     unit.StockTicker,
-			AmountNanos:     e.AmountNanos,
+			AmountNanos:     e.GetAmountNanos(),
 		})
 		return lines, nil
 	}
@@ -144,15 +154,15 @@ func buildPaidSelfLines(ctx context.Context, tx *userdb.Tx, userID int32, accts 
 	if err != nil {
 		return nil, err
 	}
-	companionShare := e.AmountNanos - e.OwnShareNanos
+	companionShare := e.GetAmountNanos() - e.GetOwnShareNanos()
 	lines = append(lines,
-		model.EntryLine{LedgerAccountID: expenseAcc.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: e.OwnShareNanos},
+		model.EntryLine{LedgerAccountID: expenseAcc.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: e.GetOwnShareNanos()},
 		model.EntryLine{LedgerAccountID: receivable.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: companionShare},
 	)
 	return lines, nil
 }
 
-func buildThirdPartyLines(ctx context.Context, tx *userdb.Tx, userID int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseFormInput) ([]model.EntryLine, error) {
+func buildThirdPartyLines(ctx context.Context, tx *userdb.Tx, userID int32, accts *[]model.LedgerAccount, e *prosperv1.ExpenseDraft) ([]model.EntryLine, error) {
 	if e.Currency == nil {
 		return nil, errors.New("currency required for third_party expense")
 	}
@@ -169,25 +179,25 @@ func buildThirdPartyLines(ctx context.Context, tx *userdb.Tx, userID int32, acct
 	}
 	currency := *e.Currency
 	return []model.EntryLine{
-		{LedgerAccountID: expenseAcc.ID, CurrencyCode: &currency, AmountNanos: e.OwnShareNanos},
-		{LedgerAccountID: receivable.ID, CurrencyCode: &currency, AmountNanos: -e.OwnShareNanos},
+		{LedgerAccountID: expenseAcc.ID, CurrencyCode: &currency, AmountNanos: e.GetOwnShareNanos()},
+		{LedgerAccountID: receivable.ID, CurrencyCode: &currency, AmountNanos: -e.GetOwnShareNanos()},
 	}, nil
 }
 
-func writeExpenseSplits(ctx context.Context, tx *userdb.Tx, userID int32, transactionID int64, e *prosperv1.ExpenseFormInput) error {
-	switch e.SharingType {
+func writeExpenseSplits(ctx context.Context, tx *userdb.Tx, userID int32, transactionID int64, e *prosperv1.ExpenseDraft) error {
+	switch e.GetSharingType() {
 	case prosperv1.SharingType_SHARING_TYPE_PAID_SELF_NOT_SHARED:
 		return nil
 	case prosperv1.SharingType_SHARING_TYPE_PAID_SELF_SHARED:
 		if e.Companion == nil {
 			return errors.New("companion required for shared expense")
 		}
-		return common.InsertSplit(ctx, tx, userID, transactionID, *e.Companion, e.AmountNanos-e.OwnShareNanos, 0)
+		return common.InsertSplit(ctx, tx, userID, transactionID, *e.Companion, e.GetAmountNanos()-e.GetOwnShareNanos(), 0)
 	case prosperv1.SharingType_SHARING_TYPE_PAID_OTHER_OWED, prosperv1.SharingType_SHARING_TYPE_PAID_OTHER_REPAID:
 		if e.Payer == nil {
 			return errors.New("payer required for third_party expense")
 		}
-		return common.InsertSplit(ctx, tx, userID, transactionID, *e.Payer, e.AmountNanos-e.OwnShareNanos, e.AmountNanos)
+		return common.InsertSplit(ctx, tx, userID, transactionID, *e.Payer, e.GetAmountNanos()-e.GetOwnShareNanos(), e.GetAmountNanos())
 	}
 	return nil
 }
@@ -195,7 +205,7 @@ func writeExpenseSplits(ctx context.Context, tx *userdb.Tx, userID int32, transa
 // writeRepayment records the settlement transaction (the user paying
 // the third-party payer back) that accompanies a SHARING_TYPE_PAID_OTHER_REPAID
 // expense, and links the two with a DEBT_SETTLING TransactionLink.
-func writeRepayment(ctx context.Context, tx *userdb.Tx, userID int32, req *prosperv1.WriteTransactionFormRequest, accts *[]model.LedgerAccount, sourceTxID int64, e *prosperv1.ExpenseFormInput) error {
+func writeRepayment(ctx context.Context, tx *userdb.Tx, userID int32, req *prosperv1.WriteTransactionFormRequest, accts *[]model.LedgerAccount, sourceTxID int64, e *prosperv1.ExpenseDraft) error {
 	if e.Repayment == nil {
 		return errors.New("repayment required for SHARING_TYPE_PAID_OTHER_REPAID")
 	}
@@ -205,7 +215,13 @@ func writeRepayment(ctx context.Context, tx *userdb.Tx, userID int32, req *prosp
 	if e.Repayment.Timestamp == nil {
 		return errors.New("repayment.timestamp required")
 	}
-	asset, err := common.MustFindAsset(*accts, e.Repayment.AccountId)
+	if e.Repayment.AccountId == nil {
+		return errors.New("repayment.account_id required")
+	}
+	if e.Repayment.CategoryId == nil {
+		return errors.New("repayment.category_id required")
+	}
+	asset, err := common.MustFindAsset(*accts, *e.Repayment.AccountId)
 	if err != nil {
 		return err
 	}
@@ -213,7 +229,7 @@ func writeRepayment(ctx context.Context, tx *userdb.Tx, userID int32, req *prosp
 	if err != nil {
 		return err
 	}
-	unit, err := common.LoadBankAccountUnit(ctx, tx, userID, e.Repayment.AccountId)
+	unit, err := common.LoadBankAccountUnit(ctx, tx, userID, *e.Repayment.AccountId)
 	if err != nil {
 		return err
 	}
@@ -224,15 +240,14 @@ func writeRepayment(ctx context.Context, tx *userdb.Tx, userID int32, req *prosp
 	}
 
 	vendor := *e.Payer
-	categoryID := e.Repayment.CategoryId
 	row := model.Transaction{
 		UserID:       userID,
 		IID:          repaymentIID,
 		Timestamp:    e.Repayment.Timestamp.AsTime(),
-		Note:         repaymentNote(e.Vendor),
+		Note:         repaymentNote(*e.Vendor),
 		Type:         model.TransactionExpense,
 		Vendor:       &vendor,
-		CategoryID:   &categoryID,
+		CategoryID:   e.Repayment.CategoryId,
 		SupersedesID: supersedesID,
 	}
 	repaymentID, err := common.InsertTransactionRow(ctx, tx, row)
@@ -240,8 +255,8 @@ func writeRepayment(ctx context.Context, tx *userdb.Tx, userID int32, req *prosp
 		return err
 	}
 	lines := []model.EntryLine{
-		{LedgerAccountID: asset.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: -e.OwnShareNanos},
-		{LedgerAccountID: receivable.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: e.OwnShareNanos},
+		{LedgerAccountID: asset.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: -e.GetOwnShareNanos()},
+		{LedgerAccountID: receivable.ID, CurrencyCode: unit.CurrencyCode, StockExchange: unit.StockExchange, StockTicker: unit.StockTicker, AmountNanos: e.GetOwnShareNanos()},
 	}
 	if err := common.InsertEntryLines(ctx, tx, userID, repaymentID, lines); err != nil {
 		return err

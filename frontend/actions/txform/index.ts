@@ -15,12 +15,13 @@ import {getAuthContextOrRedirect} from '@/lib/auth/user';
 import {withAuth} from '@/lib/grpc/auth';
 import {ledgerClient} from '@/lib/grpc/client';
 import {
-  ExpenseFormInput,
-  IncomeFormInput,
+  ExpenseDraft,
+  IncomeDraft,
   OriginKey,
-  RepaymentInput,
+  RepaymentDraft,
   SharingType,
-  TransferFormInput,
+  TransactionDraft,
+  TransferDraft,
   WriteTransactionFormRequest,
 } from '@/lib/grpc/gen/prosper/v1/ledger';
 import {dateToTimestamp} from '@/lib/grpc/timestamp';
@@ -43,12 +44,10 @@ export async function upsertTransaction(
   }
   const data = validatedData.data;
   const origins = parseOrigins(unsafeOrigins);
-  const tagNames = pickTagNames(data);
   const request: Omit<WriteTransactionFormRequest, 'sessionId'> = {
     transactionIdToSupersede: transactionId ?? undefined,
-    tagNames,
+    draft: buildDraft(data),
     origins,
-    form: buildForm(data),
   };
   await ledgerClient.writeTransactionForm(withAuth(request, auth));
   // Refresh every route so the new or updated transaction, along with any
@@ -68,36 +67,30 @@ function parseOrigins(unsafeOrigins: OriginKey[]): OriginKey[] {
   return validated.data;
 }
 
-function pickTagNames(form: TransactionFormSchema): string[] {
+function buildDraft(form: TransactionFormSchema): TransactionDraft {
   if (form.expense) {
-    return form.expense.tagNames;
+    return {
+      tagNames: form.expense.tagNames,
+      variant: {oneofKind: 'expense', expense: expenseDraft(form.expense)},
+    };
   }
   if (form.income) {
-    return form.income.tagNames;
+    return {
+      tagNames: form.income.tagNames,
+      variant: {oneofKind: 'income', income: incomeDraft(form.income)},
+    };
   }
   if (form.transfer) {
-    return form.transfer.tagNames;
-  }
-  return [];
-}
-
-function buildForm(
-  form: TransactionFormSchema
-): WriteTransactionFormRequest['form'] {
-  if (form.expense) {
-    return {oneofKind: 'expense', expense: expenseInput(form.expense)};
-  }
-  if (form.income) {
-    return {oneofKind: 'income', income: incomeInput(form.income)};
-  }
-  if (form.transfer) {
-    return {oneofKind: 'transfer', transfer: transferInput(form.transfer)};
+    return {
+      tagNames: form.transfer.tagNames,
+      variant: {oneofKind: 'transfer', transfer: transferDraft(form.transfer)},
+    };
   }
   throw new Error('No form variant present');
 }
 
-function expenseInput(e: ExpenseFormSchema): ExpenseFormInput {
-  let repayment: RepaymentInput | undefined;
+function expenseDraft(e: ExpenseFormSchema): ExpenseDraft {
+  let repayment: RepaymentDraft | undefined;
   if (e.sharingType === SharingType.PAID_OTHER_REPAID) {
     assertDefined(e.repayment);
     repayment = {
@@ -108,7 +101,7 @@ function expenseInput(e: ExpenseFormSchema): ExpenseFormInput {
   }
   return {
     timestamp: formDateToTimestamp(e.timestamp),
-    description: e.description ?? '',
+    description: e.description ?? undefined,
     vendor: e.vendor,
     categoryId: e.categoryId,
     accountId: e.accountId ?? undefined,
@@ -123,10 +116,10 @@ function expenseInput(e: ExpenseFormSchema): ExpenseFormInput {
   };
 }
 
-function incomeInput(in_: IncomeFormSchema): IncomeFormInput {
+function incomeDraft(in_: IncomeFormSchema): IncomeDraft {
   return {
     timestamp: formDateToTimestamp(in_.timestamp),
-    description: in_.description ?? '',
+    description: in_.description ?? undefined,
     payer: in_.payer,
     categoryId: in_.categoryId,
     accountId: in_.accountId,
@@ -138,10 +131,10 @@ function incomeInput(in_: IncomeFormSchema): IncomeFormInput {
   };
 }
 
-function transferInput(t: TransferFormSchema): TransferFormInput {
+function transferDraft(t: TransferFormSchema): TransferDraft {
   return {
     timestamp: formDateToTimestamp(t.timestamp),
-    description: t.description ?? '',
+    description: t.description ?? undefined,
     categoryId: t.categoryId,
     fromAccountId: t.fromAccountId,
     toAccountId: t.toAccountId,

@@ -15,6 +15,10 @@ import (
 // Write processes a transaction-form submission inside a single DB
 // transaction. Returns the new transaction's id.
 func Write(ctx context.Context, db *userdb.DB, userID int32, req *prosperv1.WriteTransactionFormRequest) (int32, error) {
+	if req.Draft == nil {
+		return 0, errors.New("draft required")
+	}
+
 	tx, err := db.BeginTx(ctx)
 	if err != nil {
 		return 0, err
@@ -31,21 +35,21 @@ func Write(ctx context.Context, db *userdb.DB, userID int32, req *prosperv1.Writ
 	}
 
 	var newID int64
-	switch f := req.Form.(type) {
-	case *prosperv1.WriteTransactionFormRequest_Expense:
-		newID, err = writeExpense(ctx, tx, userID, req, iid, &ledgerAccounts, f.Expense)
-	case *prosperv1.WriteTransactionFormRequest_Income:
-		newID, err = writeIncome(ctx, tx, userID, req, iid, &ledgerAccounts, f.Income)
-	case *prosperv1.WriteTransactionFormRequest_Transfer:
-		newID, err = writeTransfer(ctx, tx, userID, req, iid, &ledgerAccounts, f.Transfer)
+	switch v := req.Draft.Variant.(type) {
+	case *prosperv1.TransactionDraft_Expense:
+		newID, err = writeExpense(ctx, tx, userID, req, iid, &ledgerAccounts, v.Expense)
+	case *prosperv1.TransactionDraft_Income:
+		newID, err = writeIncome(ctx, tx, userID, req, iid, &ledgerAccounts, v.Income)
+	case *prosperv1.TransactionDraft_Transfer:
+		newID, err = writeTransfer(ctx, tx, userID, req, iid, &ledgerAccounts, v.Transfer)
 	default:
-		return 0, errors.New("form variant required")
+		return 0, errors.New("draft variant required")
 	}
 	if err != nil {
 		return 0, err
 	}
 
-	if err := writeTags(ctx, tx, userID, newID, req.TagNames); err != nil {
+	if err := writeTags(ctx, tx, userID, newID, req.Draft.TagNames); err != nil {
 		return 0, err
 	}
 	if err := linkOrigins(ctx, tx, userID, newID, req.Origins); err != nil {
