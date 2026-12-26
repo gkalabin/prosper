@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/protobuf/types/known/timestamppb"
+
 	prosperv1 "prosper/gen/prosper/v1"
 	"prosper/model"
 )
@@ -94,33 +96,54 @@ func legOrigin(l singleLeg) *prosperv1.OriginKey {
 }
 
 // legSuggestion turns an unpaired open-banking transaction into an observed
-// suggestion. The feed is certain of its amount, account and timestamp, but
-// its raw description string is only weak evidence of the name the user
-// will record.
+// suggestion seeded with its amount, account, timestamp and raw bank text.
 func legSuggestion(l singleLeg) *prosperv1.Suggestion {
-	s := &prosperv1.Suggestion{Origins: []*prosperv1.OriginKey{legOrigin(l)}}
-	addTimestamp(&s.Timestamp, l.timestamp, confidenceObserved)
-	addMoney(&s.Amount, l.absoluteAmountNanos(), confidenceObserved)
+	ts := timestamppb.New(l.timestamp)
+	var draft *prosperv1.TransactionDraft
 	if l.isDeposit() {
-		addFormType(&s.FormType, prosperv1.FormType_FORM_TYPE_INCOME, confidenceObserved)
-		addID(&s.AccountToId, l.internalAccountID, confidenceObserved)
-		addString(&s.Payer, l.description, confidenceWeak)
+		draft = &prosperv1.TransactionDraft{
+			Variant: &prosperv1.TransactionDraft_Income{
+				Income: &prosperv1.IncomeDraft{
+					Timestamp:   ts,
+					AccountId:   new(l.internalAccountID),
+					AmountNanos: new(l.absoluteAmountNanos()),
+					Payer:       new(l.description),
+				},
+			},
+		}
 	} else {
-		addFormType(&s.FormType, prosperv1.FormType_FORM_TYPE_EXPENSE, confidenceObserved)
-		addID(&s.AccountFromId, l.internalAccountID, confidenceObserved)
-		addString(&s.Vendor, l.description, confidenceWeak)
+		draft = &prosperv1.TransactionDraft{
+			Variant: &prosperv1.TransactionDraft_Expense{
+				Expense: &prosperv1.ExpenseDraft{
+					Timestamp:   ts,
+					AccountId:   new(l.internalAccountID),
+					AmountNanos: new(l.absoluteAmountNanos()),
+					Vendor:      new(l.description),
+				},
+			},
+		}
 	}
-	return s
+	return &prosperv1.Suggestion{
+		Origins: []*prosperv1.OriginKey{legOrigin(l)},
+		Options: singleOption(draft),
+	}
 }
 
 func transferSuggestion(p transferPair) *prosperv1.Suggestion {
-	s := &prosperv1.Suggestion{Origins: []*prosperv1.OriginKey{legOrigin(p.withdrawal), legOrigin(p.deposit)}}
-	addFormType(&s.FormType, prosperv1.FormType_FORM_TYPE_TRANSFER, confidenceObserved)
-	addTimestamp(&s.Timestamp, p.withdrawal.timestamp, confidenceObserved)
-	addMoney(&s.Amount, p.withdrawal.absoluteAmountNanos(), confidenceObserved)
-	addMoney(&s.AmountReceived, p.deposit.absoluteAmountNanos(), confidenceObserved)
-	addID(&s.AccountFromId, p.withdrawal.internalAccountID, confidenceObserved)
-	addID(&s.AccountToId, p.deposit.internalAccountID, confidenceObserved)
-	addString(&s.Description, p.withdrawal.description, confidenceWeak)
-	return s
+	draft := &prosperv1.TransactionDraft{
+		Variant: &prosperv1.TransactionDraft_Transfer{
+			Transfer: &prosperv1.TransferDraft{
+				Timestamp:           timestamppb.New(p.withdrawal.timestamp),
+				FromAccountId:       new(p.withdrawal.internalAccountID),
+				ToAccountId:         new(p.deposit.internalAccountID),
+				AmountSentNanos:     new(p.withdrawal.absoluteAmountNanos()),
+				AmountReceivedNanos: new(p.deposit.absoluteAmountNanos()),
+				Description:         new(p.withdrawal.description),
+			},
+		},
+	}
+	return &prosperv1.Suggestion{
+		Origins: []*prosperv1.OriginKey{legOrigin(p.withdrawal), legOrigin(p.deposit)},
+		Options: singleOption(draft),
+	}
 }

@@ -9,15 +9,14 @@ import {
 import {TextButton} from '@/components/ui/text-button';
 import {useCoreDataContext} from '@/lib/context/CoreDataContext';
 import {useTransactionDataContext} from '@/lib/context/TransactionDataContext';
-import {FormType, Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {BankAccount, fullAccountName} from '@/lib/model/BankAccount';
 import {
   isRecorded,
+  mustSingleDraft,
   signedAmountForAccount,
-  suggestionFormType,
   suggestionTimestamp,
 } from '@/lib/model/transaction/Suggestion';
-import {winnerId} from '@/lib/txsuggestions/candidate';
 import {cn} from '@/lib/utils';
 import {format} from 'date-fns';
 import {useState} from 'react';
@@ -58,13 +57,14 @@ export function SuggestionRow({
     }
   };
 
-  const isTransfer = suggestionFormType(suggestion) == FormType.TRANSFER;
-  const otherAccountId = !isTransfer
-    ? null
-    : winnerId(suggestion.accountToId) == bankAccount.id
-      ? winnerId(suggestion.accountFromId, null)
-      : winnerId(suggestion.accountToId, null);
-  const otherAccount = bankAccounts.find(a => a.id == otherAccountId);
+  const variant = mustSingleDraft(suggestion).variant;
+  const otherAccountId =
+    variant.oneofKind !== 'transfer'
+      ? null
+      : variant.transfer.toAccountId === bankAccount.id
+        ? (variant.transfer.fromAccountId ?? null)
+        : (variant.transfer.toAccountId ?? null);
+  const otherAccount = bankAccounts.find(a => a.id === otherAccountId);
   const signedAmount = signedAmountForAccount(suggestion, bankAccount, stocks);
 
   return (
@@ -112,7 +112,7 @@ export function SuggestionRow({
             {signedAmount.format({signDisplay: 'exceptZero'})}
           </span>
         </span>
-        {isTransfer && otherAccount && (
+        {otherAccount && (
           <span className="mt-0.5 block text-xs italic text-muted-foreground">
             Transfer {signedAmount.isPositive() ? 'from' : 'to'}{' '}
             {fullAccountName(otherAccount, banks)}

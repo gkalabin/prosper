@@ -34,14 +34,20 @@ func Write(ctx context.Context, db *userdb.DB, userID int32, req *prosperv1.Writ
 		return 0, err
 	}
 
-	var newID int64
+	var (
+		newID    int64
+		tagNames []string
+	)
 	switch v := req.Draft.Variant.(type) {
 	case *prosperv1.TransactionDraft_Expense:
 		newID, err = writeExpense(ctx, tx, userID, req, iid, &ledgerAccounts, v.Expense)
+		tagNames = v.Expense.TagNames
 	case *prosperv1.TransactionDraft_Income:
 		newID, err = writeIncome(ctx, tx, userID, req, iid, &ledgerAccounts, v.Income)
+		tagNames = v.Income.TagNames
 	case *prosperv1.TransactionDraft_Transfer:
 		newID, err = writeTransfer(ctx, tx, userID, req, iid, &ledgerAccounts, v.Transfer)
+		tagNames = v.Transfer.TagNames
 	default:
 		return 0, errors.New("draft variant required")
 	}
@@ -49,7 +55,7 @@ func Write(ctx context.Context, db *userdb.DB, userID int32, req *prosperv1.Writ
 		return 0, err
 	}
 
-	if err := writeTags(ctx, tx, userID, newID, req.Draft.TagNames); err != nil {
+	if err := writeTags(ctx, tx, userID, newID, tagNames); err != nil {
 		return 0, err
 	}
 	if err := linkOrigins(ctx, tx, userID, newID, req.Origins); err != nil {

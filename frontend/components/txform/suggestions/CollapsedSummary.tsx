@@ -1,11 +1,14 @@
 import {suggestionSummary} from '@/components/txform/suggestions/summary';
 import {Button} from '@/components/ui/button';
+import {AmountWithUnit} from '@/lib/AmountWithUnit';
 import {assertDefined} from '@/lib/assert';
 import {useCoreDataContext} from '@/lib/context/CoreDataContext';
 import {Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
-import {mustFindBankAccount} from '@/lib/model/BankAccount';
-import {signedAmountForAccount} from '@/lib/model/transaction/Suggestion';
-import {winnerId} from '@/lib/txsuggestions/candidate';
+import {accountUnit, mustFindBankAccount} from '@/lib/model/BankAccount';
+import {
+  mustSingleDraft,
+  suggestionKey,
+} from '@/lib/model/transaction/Suggestion';
 import {CheckIcon} from '@heroicons/react/24/outline';
 
 // CollapsedSummary is the one-line receipt the suggestions panel shrinks to after a pick.
@@ -18,13 +21,6 @@ export function CollapsedSummary({
   onChange: () => void;
   disabled: boolean;
 }) {
-  const {bankAccounts, stocks} = useCoreDataContext();
-  const accountId =
-    winnerId(suggestion.accountFromId) ??
-    winnerId(suggestion.accountToId, null);
-  assertDefined(accountId, 'suggestion has no account');
-  const account = mustFindBankAccount(bankAccounts, accountId);
-  const amount = signedAmountForAccount(suggestion, account, stocks);
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-input bg-card p-3 shadow-sm">
       <span className="grid h-8 w-8 flex-none place-items-center rounded-lg bg-tint text-accent">
@@ -37,7 +33,7 @@ export function CollapsedSummary({
         <div className="mt-0.5 truncate text-sm font-semibold">
           {suggestionSummary(suggestion)}
           {' · '}
-          <span className="font-mono tabular-nums">{amount.format()}</span>
+          <SuggestionAmount suggestion={suggestion} />
         </div>
       </div>
       <Button
@@ -51,4 +47,36 @@ export function CollapsedSummary({
       </Button>
     </div>
   );
+}
+
+function SuggestionAmount({suggestion}: {suggestion: Suggestion}) {
+  const {bankAccounts, stocks} = useCoreDataContext();
+  const v = mustSingleDraft(suggestion).variant;
+  const format = (amountNanos: bigint, accountId: number | undefined) => {
+    assertDefined(
+      accountId,
+      `Suggestion ${suggestionKey(suggestion)} (${v.oneofKind}) has no account`
+    );
+    const account = mustFindBankAccount(bankAccounts, accountId);
+    return new AmountWithUnit({
+      amountNanos,
+      unit: accountUnit(account, stocks),
+    }).format();
+  };
+  let formatted: string;
+  switch (v.oneofKind) {
+    case 'expense':
+      formatted = format(-(v.expense.amountNanos ?? 0n), v.expense.accountId);
+      break;
+    case 'income':
+      formatted = format(v.income.amountNanos ?? 0n, v.income.accountId);
+      break;
+    case 'transfer':
+      formatted = format(
+        v.transfer.amountSentNanos ?? 0n,
+        v.transfer.fromAccountId
+      );
+      break;
+  }
+  return <span className="font-mono tabular-nums">{formatted}</span>;
 }

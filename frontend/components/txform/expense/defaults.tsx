@@ -18,19 +18,8 @@ import {
 } from '@/lib/model/transaction/Transaction';
 import {TransactionLink} from '@/lib/model/TransactionLink';
 import {Trip} from '@/lib/model/Trip';
-import {SharingType, Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
-import {
-  winnerId,
-  winnerMoneyDollar,
-  winnerSharingType,
-  winnerString,
-} from '@/lib/txsuggestions/candidate';
-import {
-  suggestionAmount,
-  suggestionDescription,
-  suggestionTagNames,
-  suggestionTimestamp,
-} from '@/lib/model/transaction/Suggestion';
+import {ExpenseDraft, SharingType} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {timestampToDate} from '@/lib/grpc/timestamp';
 import {nanosToDollar} from '@/lib/util/util';
 import {startOfDay} from 'date-fns';
 
@@ -62,59 +51,56 @@ export function expenseFormEmpty({
   return values;
 }
 
-// expenseFromSuggestion maps a resolved suggestion's fields into the expense
-// form values; unset fields keep the form's plain defaults.
-export function expenseFromSuggestion({
-  suggestion,
+// expenseFromDraft maps a suggested ExpenseDraft into the expense form
+// values; unset fields keep the form's plain defaults.
+export function expenseFromDraft({
+  expense,
   categories,
   bankAccounts,
 }: {
-  suggestion: Suggestion;
+  expense: ExpenseDraft;
   categories: Category[];
   bankAccounts: BankAccount[];
 }): ExpenseFormSchema {
   assert(categories.length > 0);
   assert(bankAccounts.length > 0);
-  const timestamp = suggestionTimestamp(suggestion);
-  const amount = suggestionAmount(suggestion).dollar();
-  const proposedSharingType = winnerSharingType(suggestion.sharingType);
-  const sharingType = proposedSharingType
-    ? proposedSharingType
-    : SharingType.PAID_SELF_NOT_SHARED;
+  const timestamp = timestampToDate(expense.timestamp);
+  const amount = nanosToDollar(expense.amountNanos ?? 0n);
+  const sharingType = expense.sharingType ?? SharingType.PAID_SELF_NOT_SHARED;
   const shared = sharingType === SharingType.PAID_SELF_SHARED;
   const paidOther =
     sharingType === SharingType.PAID_OTHER_OWED ||
     sharingType === SharingType.PAID_OTHER_REPAID;
-  const accountId = winnerId(
-    suggestion.accountFromId,
-    firstVisibleAccountId(bankAccounts)
-  );
-  const categoryId = winnerId(suggestion.categoryId, categories[0].id);
+  const accountId = expense.accountId ?? firstVisibleAccountId(bankAccounts);
+  const categoryId = expense.categoryId ?? categories[0].id;
   let repayment: RepaymentTransactionFormSchema | null = null;
   if (sharingType === SharingType.PAID_OTHER_REPAID) {
     repayment = {
-      timestamp,
-      accountId,
-      categoryId: winnerId(suggestion.repaymentCategoryId, categoryId),
+      timestamp: expense.repayment?.timestamp
+        ? timestampToDate(expense.repayment.timestamp)
+        : timestamp,
+      accountId: expense.repayment?.accountId ?? accountId,
+      categoryId: expense.repayment?.categoryId ?? categoryId,
     };
   }
-  const values: ExpenseFormSchema = {
+  return {
     timestamp,
     amount,
-    ownShareAmount: winnerMoneyDollar(suggestion.ownShareAmount, amount),
-    vendor: winnerString(suggestion.vendor, ''),
+    ownShareAmount: nanosToDollar(
+      expense.ownShareNanos ?? expense.amountNanos ?? 0n
+    ),
+    vendor: expense.vendor ?? '',
     categoryId,
     accountId: paidOther ? null : accountId,
-    tagNames: suggestionTagNames(suggestion),
+    tagNames: [...expense.tagNames],
     sharingType,
-    description: suggestionDescription(suggestion),
-    tripName: winnerString(suggestion.tripName, null),
-    companion: shared ? winnerString(suggestion.companion, null) : null,
-    payer: paidOther ? winnerString(suggestion.payer, null) : null,
-    currency: paidOther ? winnerString(suggestion.currency, null) : null,
+    description: expense.description ?? null,
+    tripName: expense.tripName ?? null,
+    companion: shared ? (expense.companion ?? null) : null,
+    payer: paidOther ? (expense.payer ?? null) : null,
+    currency: paidOther ? (expense.currency ?? null) : null,
     repayment,
   };
-  return values;
 }
 
 export function expenseFromTransaction({

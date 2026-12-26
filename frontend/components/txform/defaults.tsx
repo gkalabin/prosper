@@ -1,20 +1,20 @@
 import {
   expenseFormEmpty,
-  expenseFromSuggestion,
+  expenseFromDraft,
   expenseFromTransaction,
   incomeToExpense,
   transferToExpense,
 } from '@/components/txform/expense/defaults';
 import {
   expenseToIncome,
-  incomeFromSuggestion,
+  incomeFromDraft,
   incomeFromTransaction,
   transferToIncome,
 } from '@/components/txform/income/defaults';
 import {
   expenseToTransfer,
   incomeToTransfer,
-  transferFromSuggestion,
+  transferFromDraft,
   transferFromTransaction,
 } from '@/components/txform/transfer/defaults';
 import {FormType, TransactionFormSchema} from '@/components/txform/types';
@@ -32,11 +32,8 @@ import {
 } from '@/lib/model/transaction/Transaction';
 import {TransactionLink} from '@/lib/model/TransactionLink';
 import {Trip} from '@/lib/model/Trip';
-import {
-  FormType as PbFormType,
-  Suggestion,
-} from '@/lib/grpc/gen/prosper/v1/ledger';
-import {suggestionFormType} from '@/lib/model/transaction/Suggestion';
+import {Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {mustSingleDraft} from '@/lib/model/transaction/Suggestion';
 
 // Excluding OpeningBalance from Transaction type as these cannot be edited in the regular form and instead should be edited on the bank account page.
 export function useFormDefaults(
@@ -102,26 +99,34 @@ export function valuesForSuggestion({
   categories: Category[];
   bankAccounts: BankAccount[];
 }): TransactionFormSchema {
-  const formType = suggestionFormType(suggestion);
-  switch (formType) {
-    case PbFormType.INCOME:
+  const draft = mustSingleDraft(suggestion);
+  switch (draft.variant.oneofKind) {
+    case 'income':
       return {
         formType: 'INCOME',
-        income: incomeFromSuggestion({suggestion, categories, bankAccounts}),
-      };
-    case PbFormType.TRANSFER:
-      return {
-        formType: 'TRANSFER',
-        transfer: transferFromSuggestion({
-          suggestion,
+        income: incomeFromDraft({
+          income: draft.variant.income,
           categories,
           bankAccounts,
         }),
       };
-    default:
+    case 'transfer':
+      return {
+        formType: 'TRANSFER',
+        transfer: transferFromDraft({
+          transfer: draft.variant.transfer,
+          categories,
+          bankAccounts,
+        }),
+      };
+    case 'expense':
       return {
         formType: 'EXPENSE',
-        expense: expenseFromSuggestion({suggestion, categories, bankAccounts}),
+        expense: expenseFromDraft({
+          expense: draft.variant.expense,
+          categories,
+          bankAccounts,
+        }),
       };
   }
 }

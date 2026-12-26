@@ -70,19 +70,16 @@ function parseOrigins(unsafeOrigins: OriginKey[]): OriginKey[] {
 function buildDraft(form: TransactionFormSchema): TransactionDraft {
   if (form.expense) {
     return {
-      tagNames: form.expense.tagNames,
       variant: {oneofKind: 'expense', expense: expenseDraft(form.expense)},
     };
   }
   if (form.income) {
     return {
-      tagNames: form.income.tagNames,
       variant: {oneofKind: 'income', income: incomeDraft(form.income)},
     };
   }
   if (form.transfer) {
     return {
-      tagNames: form.transfer.tagNames,
       variant: {oneofKind: 'transfer', transfer: transferDraft(form.transfer)},
     };
   }
@@ -113,6 +110,7 @@ function expenseDraft(e: ExpenseFormSchema): ExpenseDraft {
     tripName: e.tripName ?? undefined,
     sharingType: e.sharingType,
     repayment,
+    tagNames: e.tagNames,
   };
 }
 
@@ -128,6 +126,7 @@ function incomeDraft(in_: IncomeFormSchema): IncomeDraft {
     companion: in_.companion ?? undefined,
     ownShareNanos: dollarToNanos(in_.ownShareAmount),
     parentTransactionId: in_.parentTransactionId ?? undefined,
+    tagNames: in_.tagNames,
   };
 }
 
@@ -140,6 +139,7 @@ function transferDraft(t: TransferFormSchema): TransferDraft {
     toAccountId: t.toAccountId,
     amountSentNanos: dollarToNanos(t.amountSent),
     amountReceivedNanos: dollarToNanos(t.amountReceived),
+    tagNames: t.tagNames,
   };
 }
 

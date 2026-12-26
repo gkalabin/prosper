@@ -10,21 +10,10 @@ import {Income} from '@/lib/model/transaction/Income';
 import {transactionTags} from '@/lib/model/transaction/Transaction';
 import {TransactionLink} from '@/lib/model/TransactionLink';
 import {
+  IncomeDraft,
   SharingType as PbSharingType,
-  Suggestion,
 } from '@/lib/grpc/gen/prosper/v1/ledger';
-import {
-  winnerId,
-  winnerMoneyDollar,
-  winnerSharingType,
-  winnerString,
-} from '@/lib/txsuggestions/candidate';
-import {
-  suggestionAmount,
-  suggestionDescription,
-  suggestionTagNames,
-  suggestionTimestamp,
-} from '@/lib/model/transaction/Suggestion';
+import {timestampToDate} from '@/lib/grpc/timestamp';
 import {nanosToDollar} from '@/lib/util/util';
 
 export function expenseToIncome({
@@ -101,38 +90,34 @@ export function incomeFromTransaction({
   return values;
 }
 
-// incomeFromSuggestion maps a resolved suggestion's fields into the income form
+// incomeFromDraft maps a suggested IncomeDraft into the income form
 // values; unset fields keep the form's plain defaults.
-export function incomeFromSuggestion({
-  suggestion,
+export function incomeFromDraft({
+  income,
   categories,
   bankAccounts,
 }: {
-  suggestion: Suggestion;
+  income: IncomeDraft;
   categories: Category[];
   bankAccounts: BankAccount[];
 }): IncomeFormSchema {
   assert(categories.length > 0);
   assert(bankAccounts.length > 0);
-  const amount = suggestionAmount(suggestion).dollar();
-  const isShared =
-    winnerSharingType(suggestion.sharingType) ===
-    PbSharingType.PAID_SELF_SHARED;
-  const values: IncomeFormSchema = {
-    timestamp: suggestionTimestamp(suggestion),
+  const amount = nanosToDollar(income.amountNanos ?? 0n);
+  const isShared = income.isShared ?? false;
+  return {
+    timestamp: timestampToDate(income.timestamp),
     amount,
-    ownShareAmount: winnerMoneyDollar(suggestion.ownShareAmount, amount),
-    payer: winnerString(suggestion.payer, ''),
-    categoryId: winnerId(suggestion.categoryId, categories[0].id),
-    accountId: winnerId(
-      suggestion.accountToId,
-      firstVisibleAccountId(bankAccounts)
+    ownShareAmount: nanosToDollar(
+      income.ownShareNanos ?? income.amountNanos ?? 0n
     ),
+    payer: income.payer ?? '',
+    categoryId: income.categoryId ?? categories[0].id,
+    accountId: income.accountId ?? firstVisibleAccountId(bankAccounts),
     isShared,
-    tagNames: suggestionTagNames(suggestion),
-    description: suggestionDescription(suggestion),
-    companion: isShared ? winnerString(suggestion.companion, null) : null,
-    parentTransactionId: winnerId(suggestion.parentTransactionId, null),
+    tagNames: [...income.tagNames],
+    description: income.description ?? null,
+    companion: isShared ? (income.companion ?? null) : null,
+    parentTransactionId: income.parentTransactionId ?? null,
   };
-  return values;
 }

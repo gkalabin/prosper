@@ -2,15 +2,14 @@ import {useSuggestion} from '@/components/txform/SuggestionContext';
 import {TransactionFormSchema} from '@/components/txform/types';
 import {useCoreDataContext} from '@/lib/context/CoreDataContext';
 import {useDisplayCurrency} from '@/lib/context/DisplaySettingsContext';
-import {SharingType} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {
+  ExpenseDraft,
+  SharingType,
+  Suggestion,
+} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {timestampToDate} from '@/lib/grpc/timestamp';
 import {BankAccount, firstVisibleAccountId} from '@/lib/model/BankAccount';
-import {
-  winnerId,
-  winnerMoneyNanos,
-  winnerString,
-  winnerTimestamp,
-} from '@/lib/txsuggestions/candidate';
+import {mustSingleDraft} from '@/lib/model/transaction/Suggestion';
 import {nanosToDollar} from '@/lib/util/util';
 import {useFormContext} from 'react-hook-form';
 
@@ -22,13 +21,10 @@ export function useSharingTypeActions() {
   const categoryId = getValues('expense.categoryId');
 
   const setPaidOther = () => {
-    const amountNanos = suggestion
-      ? winnerMoneyNanos(suggestion.amount)
-      : undefined;
-    const accountId = suggestion
-      ? winnerId(suggestion.accountFromId)
-      : undefined;
-    if (suggestion && amountNanos !== undefined && accountId) {
+    const draft = expenseDraftOf(suggestion);
+    const amountNanos = draft?.amountNanos;
+    const accountId = draft?.accountId;
+    if (draft && amountNanos !== undefined && accountId) {
       // The user has a suggestion selected, which normally means an open banking transaction linked to one of their accounts.
       // At the same time, they say that the expense was paid by someone else. This likely means that the suggestion is
       // the repayment for the original transaction made by someone else, so fill the form using this assumption.
@@ -41,19 +37,18 @@ export function useSharingTypeActions() {
       setValue('expense.amount', nanosToDollar(amountNanos * 2n));
       setValue('expense.ownShareAmount', nanosToDollar(amountNanos));
       setValue('expense.repayment.accountId', accountId);
-      const timestamp = winnerTimestamp(suggestion.timestamp);
-      if (timestamp) {
-        setValue('expense.repayment.timestamp', timestampToDate(timestamp));
+      if (draft.timestamp) {
+        setValue(
+          'expense.repayment.timestamp',
+          timestampToDate(draft.timestamp)
+        );
       }
       setValue('expense.repayment.categoryId', categoryId);
     } else {
       setValue('expense.sharingType', SharingType.PAID_OTHER_OWED);
       setValue('expense.currency', displayCurrency.code);
     }
-    setValue(
-      'expense.payer',
-      (suggestion ? winnerString(suggestion.payer) : undefined) ?? ''
-    );
+    setValue('expense.payer', draft?.payer ?? '');
   };
 
   const setPaidSelf = () => {
@@ -94,7 +89,7 @@ export function useSharingTypeActions() {
       setValue('expense.sharingType', SharingType.PAID_SELF_SHARED);
       setValue(
         'expense.companion',
-        (suggestion ? winnerString(suggestion.companion) : undefined) ?? ''
+        expenseDraftOf(suggestion)?.companion ?? ''
       );
     }
   };
@@ -106,6 +101,14 @@ export function useSharingTypeActions() {
     setOweMoney,
     toggleSplitTransaction,
   };
+}
+
+function expenseDraftOf(suggestion: Suggestion | null): ExpenseDraft | null {
+  if (!suggestion) {
+    return null;
+  }
+  const v = mustSingleDraft(suggestion).variant;
+  return v.oneofKind === 'expense' ? v.expense : null;
 }
 
 function currencyCodeForAccount(

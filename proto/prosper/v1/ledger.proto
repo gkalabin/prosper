@@ -367,12 +367,10 @@ message WriteTransactionFormRequest {
 
 // TransactionDraft holds partial or complete values for a transaction.
 message TransactionDraft {
-  // Tag names to attach. Names not yet present are created on write.
-  repeated string tag_names = 1;
   oneof variant {
-    ExpenseDraft expense = 2;
-    IncomeDraft income = 3;
-    TransferDraft transfer = 4;
+    ExpenseDraft expense = 1;
+    IncomeDraft income = 2;
+    TransferDraft transfer = 3;
   }
 }
 
@@ -396,6 +394,8 @@ message ExpenseDraft {
   optional SharingType sharing_type = 12;
   // Repayment details when sharing_type = SHARING_TYPE_PAID_OTHER_REPAID.
   optional RepaymentDraft repayment = 13;
+  // Tag names to attach. Names not yet present are created on write.
+  repeated string tag_names = 14;
 }
 
 message RepaymentDraft {
@@ -416,6 +416,8 @@ message IncomeDraft {
   optional int64 own_share_nanos = 9;
   // For refund linking.
   optional int32 parent_transaction_id = 10;
+  // Tag names to attach. Names not yet present are created on write.
+  repeated string tag_names = 11;
 }
 
 message TransferDraft {
@@ -426,6 +428,8 @@ message TransferDraft {
   optional int32 to_account_id = 5;
   optional int64 amount_sent_nanos = 6;
   optional int64 amount_received_nanos = 7;
+  // Tag names to attach. Names not yet present are created on write.
+  repeated string tag_names = 8;
 }
 
 message WriteTransactionFormResponse { int32 transaction_id = 1; }
@@ -458,88 +462,19 @@ message OriginKey {
   string key = 2;
 }
 
-// One message per field value type: a single candidate value and
-// the confidence that the user will record it.
-message StringCandidate {
-  // 0..100
-  int32 confidence = 1;
-  string value = 2;
+message DraftOption {
+  TransactionDraft draft = 1;
+  float weight = 2;
 }
 
-message MoneyCandidate {
-  int32 confidence = 1;
-  int64 value_nanos = 2;
-}
-
-message IdCandidate {
-  int32 confidence = 1;
-  int32 value = 2;
-}
-
-message TimestampCandidate {
-  int32 confidence = 1;
-  google.protobuf.Timestamp value = 2;
-}
-
-// TagNames is a tags field value: the full set of tag names proposed together.
-message TagNames { repeated string names = 1; }
-
-message TagsCandidate {
-  int32 confidence = 1;
-  TagNames value = 2;
-}
-
-// FormType is the transaction form variant a draft opens with.
-enum FormType {
-  FORM_TYPE_UNSPECIFIED = 0;
-  FORM_TYPE_EXPENSE = 1;
-  FORM_TYPE_INCOME = 2;
-  FORM_TYPE_TRANSFER = 3;
-}
-
-message FormTypeCandidate {
-  int32 confidence = 1;
-  FormType value = 2;
-}
-
-message SharingTypeCandidate {
-  int32 confidence = 1;
-  SharingType value = 2;
-}
-
-// Suggestion is a proposed transaction. Every editable form field
-// is the list of candidate values proposed for it; an empty list means
-// the field is unset.
+// Suggestion is a proposed transaction with ranked draft options.
 message Suggestion {
-  // Events this draft describes.
+  // Events this suggestion describes.
   repeated OriginKey origins = 1;
   // Transactions already recorded from this event.
   repeated int32 recorded_transaction_ids = 2;
-  repeated FormTypeCandidate form_type = 3;
-  repeated TimestampCandidate timestamp = 4;
-  repeated MoneyCandidate amount = 5;
-  repeated MoneyCandidate own_share_amount = 6;
-  // Amount credited to the receiving account of a transfer.
-  repeated MoneyCandidate amount_received = 7;
-  // Account the money is deducted from: the paying account of an
-  // expense, the sending account of a transfer.
-  repeated IdCandidate account_from_id = 8;
-  // Account the money is deposited to: the receiving account of an
-  // income or a transfer.
-  repeated IdCandidate account_to_id = 9;
-  repeated IdCandidate category_id = 10;
-  repeated StringCandidate vendor = 11;
-  repeated StringCandidate payer = 12;
-  repeated StringCandidate description = 13;
-  repeated StringCandidate companion = 14;
-  // Currency of an expense paid by a third party.
-  repeated StringCandidate currency = 15;
-  repeated SharingTypeCandidate sharing_type = 16;
-  repeated TagsCandidate tags = 17;
-  repeated StringCandidate trip_name = 18;
-  repeated IdCandidate repayment_category_id = 19;
-  // Refunded transaction for an income recorded as a refund.
-  repeated IdCandidate parent_transaction_id = 20;
-  // True when the user has explicitly ignored this draft's origins.
-  bool ignored = 21;
+  // Ranked draft alternatives ordered best-first.
+  repeated DraftOption options = 3;
+  // True when the user has explicitly ignored this suggestion's origins.
+  bool ignored = 4;
 }

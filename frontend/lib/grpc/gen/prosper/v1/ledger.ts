@@ -820,30 +820,24 @@ export interface WriteTransactionFormRequest {
  */
 export interface TransactionDraft {
     /**
-     * Tag names to attach. Names not yet present are created on write.
-     *
-     * @generated from protobuf field: repeated string tag_names = 1
-     */
-    tagNames: string[];
-    /**
      * @generated from protobuf oneof: variant
      */
     variant: {
         oneofKind: "expense";
         /**
-         * @generated from protobuf field: prosper.v1.ExpenseDraft expense = 2
+         * @generated from protobuf field: prosper.v1.ExpenseDraft expense = 1
          */
         expense: ExpenseDraft;
     } | {
         oneofKind: "income";
         /**
-         * @generated from protobuf field: prosper.v1.IncomeDraft income = 3
+         * @generated from protobuf field: prosper.v1.IncomeDraft income = 2
          */
         income: IncomeDraft;
     } | {
         oneofKind: "transfer";
         /**
-         * @generated from protobuf field: prosper.v1.TransferDraft transfer = 4
+         * @generated from protobuf field: prosper.v1.TransferDraft transfer = 3
          */
         transfer: TransferDraft;
     } | {
@@ -918,6 +912,12 @@ export interface ExpenseDraft {
      * @generated from protobuf field: optional prosper.v1.RepaymentDraft repayment = 13
      */
     repayment?: RepaymentDraft;
+    /**
+     * Tag names to attach. Names not yet present are created on write.
+     *
+     * @generated from protobuf field: repeated string tag_names = 14
+     */
+    tagNames: string[];
 }
 /**
  * @generated from protobuf message prosper.v1.RepaymentDraft
@@ -982,6 +982,12 @@ export interface IncomeDraft {
      * @generated from protobuf field: optional int32 parent_transaction_id = 10
      */
     parentTransactionId?: number;
+    /**
+     * Tag names to attach. Names not yet present are created on write.
+     *
+     * @generated from protobuf field: repeated string tag_names = 11
+     */
+    tagNames: string[];
 }
 /**
  * @generated from protobuf message prosper.v1.TransferDraft
@@ -1015,6 +1021,12 @@ export interface TransferDraft {
      * @generated from protobuf field: optional int64 amount_received_nanos = 7
      */
     amountReceivedNanos?: bigint;
+    /**
+     * Tag names to attach. Names not yet present are created on write.
+     *
+     * @generated from protobuf field: repeated string tag_names = 8
+     */
+    tagNames: string[];
 }
 /**
  * @generated from protobuf message prosper.v1.WriteTransactionFormResponse
@@ -1099,122 +1111,26 @@ export interface OriginKey {
     key: string;
 }
 /**
- * One message per field value type: a single candidate value and
- * the confidence that the user will record it.
- *
- * @generated from protobuf message prosper.v1.StringCandidate
+ * @generated from protobuf message prosper.v1.DraftOption
  */
-export interface StringCandidate {
+export interface DraftOption {
     /**
-     * 0..100
-     *
-     * @generated from protobuf field: int32 confidence = 1
+     * @generated from protobuf field: prosper.v1.TransactionDraft draft = 1
      */
-    confidence: number;
+    draft?: TransactionDraft;
     /**
-     * @generated from protobuf field: string value = 2
+     * @generated from protobuf field: float weight = 2
      */
-    value: string;
+    weight: number;
 }
 /**
- * @generated from protobuf message prosper.v1.MoneyCandidate
- */
-export interface MoneyCandidate {
-    /**
-     * @generated from protobuf field: int32 confidence = 1
-     */
-    confidence: number;
-    /**
-     * @generated from protobuf field: int64 value_nanos = 2
-     */
-    valueNanos: bigint;
-}
-/**
- * @generated from protobuf message prosper.v1.IdCandidate
- */
-export interface IdCandidate {
-    /**
-     * @generated from protobuf field: int32 confidence = 1
-     */
-    confidence: number;
-    /**
-     * @generated from protobuf field: int32 value = 2
-     */
-    value: number;
-}
-/**
- * @generated from protobuf message prosper.v1.TimestampCandidate
- */
-export interface TimestampCandidate {
-    /**
-     * @generated from protobuf field: int32 confidence = 1
-     */
-    confidence: number;
-    /**
-     * @generated from protobuf field: google.protobuf.Timestamp value = 2
-     */
-    value?: Timestamp;
-}
-/**
- * TagNames is a tags field value: the full set of tag names proposed together.
- *
- * @generated from protobuf message prosper.v1.TagNames
- */
-export interface TagNames {
-    /**
-     * @generated from protobuf field: repeated string names = 1
-     */
-    names: string[];
-}
-/**
- * @generated from protobuf message prosper.v1.TagsCandidate
- */
-export interface TagsCandidate {
-    /**
-     * @generated from protobuf field: int32 confidence = 1
-     */
-    confidence: number;
-    /**
-     * @generated from protobuf field: prosper.v1.TagNames value = 2
-     */
-    value?: TagNames;
-}
-/**
- * @generated from protobuf message prosper.v1.FormTypeCandidate
- */
-export interface FormTypeCandidate {
-    /**
-     * @generated from protobuf field: int32 confidence = 1
-     */
-    confidence: number;
-    /**
-     * @generated from protobuf field: prosper.v1.FormType value = 2
-     */
-    value: FormType;
-}
-/**
- * @generated from protobuf message prosper.v1.SharingTypeCandidate
- */
-export interface SharingTypeCandidate {
-    /**
-     * @generated from protobuf field: int32 confidence = 1
-     */
-    confidence: number;
-    /**
-     * @generated from protobuf field: prosper.v1.SharingType value = 2
-     */
-    value: SharingType;
-}
-/**
- * Suggestion is a proposed transaction. Every editable form field
- * is the list of candidate values proposed for it; an empty list means
- * the field is unset.
+ * Suggestion is a proposed transaction with ranked draft options.
  *
  * @generated from protobuf message prosper.v1.Suggestion
  */
 export interface Suggestion {
     /**
-     * Events this draft describes.
+     * Events this suggestion describes.
      *
      * @generated from protobuf field: repeated prosper.v1.OriginKey origins = 1
      */
@@ -1226,93 +1142,15 @@ export interface Suggestion {
      */
     recordedTransactionIds: number[];
     /**
-     * @generated from protobuf field: repeated prosper.v1.FormTypeCandidate form_type = 3
-     */
-    formType: FormTypeCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.TimestampCandidate timestamp = 4
-     */
-    timestamp: TimestampCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.MoneyCandidate amount = 5
-     */
-    amount: MoneyCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.MoneyCandidate own_share_amount = 6
-     */
-    ownShareAmount: MoneyCandidate[];
-    /**
-     * Amount credited to the receiving account of a transfer.
+     * Ranked draft alternatives ordered best-first.
      *
-     * @generated from protobuf field: repeated prosper.v1.MoneyCandidate amount_received = 7
+     * @generated from protobuf field: repeated prosper.v1.DraftOption options = 3
      */
-    amountReceived: MoneyCandidate[];
+    options: DraftOption[];
     /**
-     * Account the money is deducted from: the paying account of an
-     * expense, the sending account of a transfer.
+     * True when the user has explicitly ignored this suggestion's origins.
      *
-     * @generated from protobuf field: repeated prosper.v1.IdCandidate account_from_id = 8
-     */
-    accountFromId: IdCandidate[];
-    /**
-     * Account the money is deposited to: the receiving account of an
-     * income or a transfer.
-     *
-     * @generated from protobuf field: repeated prosper.v1.IdCandidate account_to_id = 9
-     */
-    accountToId: IdCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.IdCandidate category_id = 10
-     */
-    categoryId: IdCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.StringCandidate vendor = 11
-     */
-    vendor: StringCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.StringCandidate payer = 12
-     */
-    payer: StringCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.StringCandidate description = 13
-     */
-    description: StringCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.StringCandidate companion = 14
-     */
-    companion: StringCandidate[];
-    /**
-     * Currency of an expense paid by a third party.
-     *
-     * @generated from protobuf field: repeated prosper.v1.StringCandidate currency = 15
-     */
-    currency: StringCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.SharingTypeCandidate sharing_type = 16
-     */
-    sharingType: SharingTypeCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.TagsCandidate tags = 17
-     */
-    tags: TagsCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.StringCandidate trip_name = 18
-     */
-    tripName: StringCandidate[];
-    /**
-     * @generated from protobuf field: repeated prosper.v1.IdCandidate repayment_category_id = 19
-     */
-    repaymentCategoryId: IdCandidate[];
-    /**
-     * Refunded transaction for an income recorded as a refund.
-     *
-     * @generated from protobuf field: repeated prosper.v1.IdCandidate parent_transaction_id = 20
-     */
-    parentTransactionId: IdCandidate[];
-    /**
-     * True when the user has explicitly ignored this draft's origins.
-     *
-     * @generated from protobuf field: bool ignored = 21
+     * @generated from protobuf field: bool ignored = 4
      */
     ignored: boolean;
 }
@@ -1432,29 +1270,6 @@ export enum OriginKind {
      * @generated from protobuf enum value: ORIGIN_KIND_OPEN_BANKING = 1;
      */
     OPEN_BANKING = 1
-}
-/**
- * FormType is the transaction form variant a draft opens with.
- *
- * @generated from protobuf enum prosper.v1.FormType
- */
-export enum FormType {
-    /**
-     * @generated from protobuf enum value: FORM_TYPE_UNSPECIFIED = 0;
-     */
-    UNSPECIFIED = 0,
-    /**
-     * @generated from protobuf enum value: FORM_TYPE_EXPENSE = 1;
-     */
-    EXPENSE = 1,
-    /**
-     * @generated from protobuf enum value: FORM_TYPE_INCOME = 2;
-     */
-    INCOME = 2,
-    /**
-     * @generated from protobuf enum value: FORM_TYPE_TRANSFER = 3;
-     */
-    TRANSFER = 3
 }
 // @generated message type with reflection information, may provide speed optimized methods
 class ValidateSessionRequest$Type extends MessageType<ValidateSessionRequest> {
@@ -4268,15 +4083,13 @@ export const WriteTransactionFormRequest = new WriteTransactionFormRequest$Type(
 class TransactionDraft$Type extends MessageType<TransactionDraft> {
     constructor() {
         super("prosper.v1.TransactionDraft", [
-            { no: 1, name: "tag_names", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ },
-            { no: 2, name: "expense", kind: "message", oneof: "variant", T: () => ExpenseDraft },
-            { no: 3, name: "income", kind: "message", oneof: "variant", T: () => IncomeDraft },
-            { no: 4, name: "transfer", kind: "message", oneof: "variant", T: () => TransferDraft }
+            { no: 1, name: "expense", kind: "message", oneof: "variant", T: () => ExpenseDraft },
+            { no: 2, name: "income", kind: "message", oneof: "variant", T: () => IncomeDraft },
+            { no: 3, name: "transfer", kind: "message", oneof: "variant", T: () => TransferDraft }
         ]);
     }
     create(value?: PartialMessage<TransactionDraft>): TransactionDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.tagNames = [];
         message.variant = { oneofKind: undefined };
         if (value !== undefined)
             reflectionMergePartial<TransactionDraft>(this, message, value);
@@ -4287,22 +4100,19 @@ class TransactionDraft$Type extends MessageType<TransactionDraft> {
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
             switch (fieldNo) {
-                case /* repeated string tag_names */ 1:
-                    message.tagNames.push(reader.string());
-                    break;
-                case /* prosper.v1.ExpenseDraft expense */ 2:
+                case /* prosper.v1.ExpenseDraft expense */ 1:
                     message.variant = {
                         oneofKind: "expense",
                         expense: ExpenseDraft.internalBinaryRead(reader, reader.uint32(), options, (message.variant as any).expense)
                     };
                     break;
-                case /* prosper.v1.IncomeDraft income */ 3:
+                case /* prosper.v1.IncomeDraft income */ 2:
                     message.variant = {
                         oneofKind: "income",
                         income: IncomeDraft.internalBinaryRead(reader, reader.uint32(), options, (message.variant as any).income)
                     };
                     break;
-                case /* prosper.v1.TransferDraft transfer */ 4:
+                case /* prosper.v1.TransferDraft transfer */ 3:
                     message.variant = {
                         oneofKind: "transfer",
                         transfer: TransferDraft.internalBinaryRead(reader, reader.uint32(), options, (message.variant as any).transfer)
@@ -4320,18 +4130,15 @@ class TransactionDraft$Type extends MessageType<TransactionDraft> {
         return message;
     }
     internalBinaryWrite(message: TransactionDraft, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* repeated string tag_names = 1; */
-        for (let i = 0; i < message.tagNames.length; i++)
-            writer.tag(1, WireType.LengthDelimited).string(message.tagNames[i]);
-        /* prosper.v1.ExpenseDraft expense = 2; */
+        /* prosper.v1.ExpenseDraft expense = 1; */
         if (message.variant.oneofKind === "expense")
-            ExpenseDraft.internalBinaryWrite(message.variant.expense, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
-        /* prosper.v1.IncomeDraft income = 3; */
+            ExpenseDraft.internalBinaryWrite(message.variant.expense, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        /* prosper.v1.IncomeDraft income = 2; */
         if (message.variant.oneofKind === "income")
-            IncomeDraft.internalBinaryWrite(message.variant.income, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
-        /* prosper.v1.TransferDraft transfer = 4; */
+            IncomeDraft.internalBinaryWrite(message.variant.income, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
+        /* prosper.v1.TransferDraft transfer = 3; */
         if (message.variant.oneofKind === "transfer")
-            TransferDraft.internalBinaryWrite(message.variant.transfer, writer.tag(4, WireType.LengthDelimited).fork(), options).join();
+            TransferDraft.internalBinaryWrite(message.variant.transfer, writer.tag(3, WireType.LengthDelimited).fork(), options).join();
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -4358,11 +4165,13 @@ class ExpenseDraft$Type extends MessageType<ExpenseDraft> {
             { no: 10, name: "own_share_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
             { no: 11, name: "trip_name", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
             { no: 12, name: "sharing_type", kind: "enum", opt: true, T: () => ["prosper.v1.SharingType", SharingType, "SHARING_TYPE_"] },
-            { no: 13, name: "repayment", kind: "message", T: () => RepaymentDraft }
+            { no: 13, name: "repayment", kind: "message", T: () => RepaymentDraft },
+            { no: 14, name: "tag_names", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<ExpenseDraft>): ExpenseDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
+        message.tagNames = [];
         if (value !== undefined)
             reflectionMergePartial<ExpenseDraft>(this, message, value);
         return message;
@@ -4410,6 +4219,9 @@ class ExpenseDraft$Type extends MessageType<ExpenseDraft> {
                     break;
                 case /* optional prosper.v1.RepaymentDraft repayment */ 13:
                     message.repayment = RepaymentDraft.internalBinaryRead(reader, reader.uint32(), options, message.repayment);
+                    break;
+                case /* repeated string tag_names */ 14:
+                    message.tagNames.push(reader.string());
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -4462,6 +4274,9 @@ class ExpenseDraft$Type extends MessageType<ExpenseDraft> {
         /* optional prosper.v1.RepaymentDraft repayment = 13; */
         if (message.repayment)
             RepaymentDraft.internalBinaryWrite(message.repayment, writer.tag(13, WireType.LengthDelimited).fork(), options).join();
+        /* repeated string tag_names = 14; */
+        for (let i = 0; i < message.tagNames.length; i++)
+            writer.tag(14, WireType.LengthDelimited).string(message.tagNames[i]);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -4545,11 +4360,13 @@ class IncomeDraft$Type extends MessageType<IncomeDraft> {
             { no: 7, name: "is_shared", kind: "scalar", opt: true, T: 8 /*ScalarType.BOOL*/ },
             { no: 8, name: "companion", kind: "scalar", opt: true, T: 9 /*ScalarType.STRING*/ },
             { no: 9, name: "own_share_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
-            { no: 10, name: "parent_transaction_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ }
+            { no: 10, name: "parent_transaction_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
+            { no: 11, name: "tag_names", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<IncomeDraft>): IncomeDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
+        message.tagNames = [];
         if (value !== undefined)
             reflectionMergePartial<IncomeDraft>(this, message, value);
         return message;
@@ -4588,6 +4405,9 @@ class IncomeDraft$Type extends MessageType<IncomeDraft> {
                     break;
                 case /* optional int32 parent_transaction_id */ 10:
                     message.parentTransactionId = reader.int32();
+                    break;
+                case /* repeated string tag_names */ 11:
+                    message.tagNames.push(reader.string());
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -4631,6 +4451,9 @@ class IncomeDraft$Type extends MessageType<IncomeDraft> {
         /* optional int32 parent_transaction_id = 10; */
         if (message.parentTransactionId !== undefined)
             writer.tag(10, WireType.Varint).int32(message.parentTransactionId);
+        /* repeated string tag_names = 11; */
+        for (let i = 0; i < message.tagNames.length; i++)
+            writer.tag(11, WireType.LengthDelimited).string(message.tagNames[i]);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -4651,11 +4474,13 @@ class TransferDraft$Type extends MessageType<TransferDraft> {
             { no: 4, name: "from_account_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
             { no: 5, name: "to_account_id", kind: "scalar", opt: true, T: 5 /*ScalarType.INT32*/ },
             { no: 6, name: "amount_sent_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
-            { no: 7, name: "amount_received_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ }
+            { no: 7, name: "amount_received_nanos", kind: "scalar", opt: true, T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ },
+            { no: 8, name: "tag_names", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
         ]);
     }
     create(value?: PartialMessage<TransferDraft>): TransferDraft {
         const message = globalThis.Object.create((this.messagePrototype!));
+        message.tagNames = [];
         if (value !== undefined)
             reflectionMergePartial<TransferDraft>(this, message, value);
         return message;
@@ -4685,6 +4510,9 @@ class TransferDraft$Type extends MessageType<TransferDraft> {
                     break;
                 case /* optional int64 amount_received_nanos */ 7:
                     message.amountReceivedNanos = reader.int64().toBigInt();
+                    break;
+                case /* repeated string tag_names */ 8:
+                    message.tagNames.push(reader.string());
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -4719,6 +4547,9 @@ class TransferDraft$Type extends MessageType<TransferDraft> {
         /* optional int64 amount_received_nanos = 7; */
         if (message.amountReceivedNanos !== undefined)
             writer.tag(7, WireType.Varint).int64(message.amountReceivedNanos);
+        /* repeated string tag_names = 8; */
+        for (let i = 0; i < message.tagNames.length; i++)
+            writer.tag(8, WireType.LengthDelimited).string(message.tagNames[i]);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -5112,31 +4943,30 @@ class OriginKey$Type extends MessageType<OriginKey> {
  */
 export const OriginKey = new OriginKey$Type();
 // @generated message type with reflection information, may provide speed optimized methods
-class StringCandidate$Type extends MessageType<StringCandidate> {
+class DraftOption$Type extends MessageType<DraftOption> {
     constructor() {
-        super("prosper.v1.StringCandidate", [
-            { no: 1, name: "confidence", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "value", kind: "scalar", T: 9 /*ScalarType.STRING*/ }
+        super("prosper.v1.DraftOption", [
+            { no: 1, name: "draft", kind: "message", T: () => TransactionDraft },
+            { no: 2, name: "weight", kind: "scalar", T: 2 /*ScalarType.FLOAT*/ }
         ]);
     }
-    create(value?: PartialMessage<StringCandidate>): StringCandidate {
+    create(value?: PartialMessage<DraftOption>): DraftOption {
         const message = globalThis.Object.create((this.messagePrototype!));
-        message.confidence = 0;
-        message.value = "";
+        message.weight = 0;
         if (value !== undefined)
-            reflectionMergePartial<StringCandidate>(this, message, value);
+            reflectionMergePartial<DraftOption>(this, message, value);
         return message;
     }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: StringCandidate): StringCandidate {
+    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: DraftOption): DraftOption {
         let message = target ?? this.create(), end = reader.pos + length;
         while (reader.pos < end) {
             let [fieldNo, wireType] = reader.tag();
             switch (fieldNo) {
-                case /* int32 confidence */ 1:
-                    message.confidence = reader.int32();
+                case /* prosper.v1.TransactionDraft draft */ 1:
+                    message.draft = TransactionDraft.internalBinaryRead(reader, reader.uint32(), options, message.draft);
                     break;
-                case /* string value */ 2:
-                    message.value = reader.string();
+                case /* float weight */ 2:
+                    message.weight = reader.float();
                     break;
                 default:
                     let u = options.readUnknownField;
@@ -5149,13 +4979,13 @@ class StringCandidate$Type extends MessageType<StringCandidate> {
         }
         return message;
     }
-    internalBinaryWrite(message: StringCandidate, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 confidence = 1; */
-        if (message.confidence !== 0)
-            writer.tag(1, WireType.Varint).int32(message.confidence);
-        /* string value = 2; */
-        if (message.value !== "")
-            writer.tag(2, WireType.LengthDelimited).string(message.value);
+    internalBinaryWrite(message: DraftOption, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
+        /* prosper.v1.TransactionDraft draft = 1; */
+        if (message.draft)
+            TransactionDraft.internalBinaryWrite(message.draft, writer.tag(1, WireType.LengthDelimited).fork(), options).join();
+        /* float weight = 2; */
+        if (message.weight !== 0)
+            writer.tag(2, WireType.Bit32).float(message.weight);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
@@ -5163,433 +4993,24 @@ class StringCandidate$Type extends MessageType<StringCandidate> {
     }
 }
 /**
- * @generated MessageType for protobuf message prosper.v1.StringCandidate
+ * @generated MessageType for protobuf message prosper.v1.DraftOption
  */
-export const StringCandidate = new StringCandidate$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class MoneyCandidate$Type extends MessageType<MoneyCandidate> {
-    constructor() {
-        super("prosper.v1.MoneyCandidate", [
-            { no: 1, name: "confidence", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "value_nanos", kind: "scalar", T: 3 /*ScalarType.INT64*/, L: 0 /*LongType.BIGINT*/ }
-        ]);
-    }
-    create(value?: PartialMessage<MoneyCandidate>): MoneyCandidate {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.confidence = 0;
-        message.valueNanos = 0n;
-        if (value !== undefined)
-            reflectionMergePartial<MoneyCandidate>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: MoneyCandidate): MoneyCandidate {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* int32 confidence */ 1:
-                    message.confidence = reader.int32();
-                    break;
-                case /* int64 value_nanos */ 2:
-                    message.valueNanos = reader.int64().toBigInt();
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: MoneyCandidate, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 confidence = 1; */
-        if (message.confidence !== 0)
-            writer.tag(1, WireType.Varint).int32(message.confidence);
-        /* int64 value_nanos = 2; */
-        if (message.valueNanos !== 0n)
-            writer.tag(2, WireType.Varint).int64(message.valueNanos);
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message prosper.v1.MoneyCandidate
- */
-export const MoneyCandidate = new MoneyCandidate$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class IdCandidate$Type extends MessageType<IdCandidate> {
-    constructor() {
-        super("prosper.v1.IdCandidate", [
-            { no: 1, name: "confidence", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "value", kind: "scalar", T: 5 /*ScalarType.INT32*/ }
-        ]);
-    }
-    create(value?: PartialMessage<IdCandidate>): IdCandidate {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.confidence = 0;
-        message.value = 0;
-        if (value !== undefined)
-            reflectionMergePartial<IdCandidate>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: IdCandidate): IdCandidate {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* int32 confidence */ 1:
-                    message.confidence = reader.int32();
-                    break;
-                case /* int32 value */ 2:
-                    message.value = reader.int32();
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: IdCandidate, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 confidence = 1; */
-        if (message.confidence !== 0)
-            writer.tag(1, WireType.Varint).int32(message.confidence);
-        /* int32 value = 2; */
-        if (message.value !== 0)
-            writer.tag(2, WireType.Varint).int32(message.value);
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message prosper.v1.IdCandidate
- */
-export const IdCandidate = new IdCandidate$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class TimestampCandidate$Type extends MessageType<TimestampCandidate> {
-    constructor() {
-        super("prosper.v1.TimestampCandidate", [
-            { no: 1, name: "confidence", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "value", kind: "message", T: () => Timestamp }
-        ]);
-    }
-    create(value?: PartialMessage<TimestampCandidate>): TimestampCandidate {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.confidence = 0;
-        if (value !== undefined)
-            reflectionMergePartial<TimestampCandidate>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: TimestampCandidate): TimestampCandidate {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* int32 confidence */ 1:
-                    message.confidence = reader.int32();
-                    break;
-                case /* google.protobuf.Timestamp value */ 2:
-                    message.value = Timestamp.internalBinaryRead(reader, reader.uint32(), options, message.value);
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: TimestampCandidate, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 confidence = 1; */
-        if (message.confidence !== 0)
-            writer.tag(1, WireType.Varint).int32(message.confidence);
-        /* google.protobuf.Timestamp value = 2; */
-        if (message.value)
-            Timestamp.internalBinaryWrite(message.value, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message prosper.v1.TimestampCandidate
- */
-export const TimestampCandidate = new TimestampCandidate$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class TagNames$Type extends MessageType<TagNames> {
-    constructor() {
-        super("prosper.v1.TagNames", [
-            { no: 1, name: "names", kind: "scalar", repeat: 2 /*RepeatType.UNPACKED*/, T: 9 /*ScalarType.STRING*/ }
-        ]);
-    }
-    create(value?: PartialMessage<TagNames>): TagNames {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.names = [];
-        if (value !== undefined)
-            reflectionMergePartial<TagNames>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: TagNames): TagNames {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* repeated string names */ 1:
-                    message.names.push(reader.string());
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: TagNames, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* repeated string names = 1; */
-        for (let i = 0; i < message.names.length; i++)
-            writer.tag(1, WireType.LengthDelimited).string(message.names[i]);
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message prosper.v1.TagNames
- */
-export const TagNames = new TagNames$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class TagsCandidate$Type extends MessageType<TagsCandidate> {
-    constructor() {
-        super("prosper.v1.TagsCandidate", [
-            { no: 1, name: "confidence", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "value", kind: "message", T: () => TagNames }
-        ]);
-    }
-    create(value?: PartialMessage<TagsCandidate>): TagsCandidate {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.confidence = 0;
-        if (value !== undefined)
-            reflectionMergePartial<TagsCandidate>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: TagsCandidate): TagsCandidate {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* int32 confidence */ 1:
-                    message.confidence = reader.int32();
-                    break;
-                case /* prosper.v1.TagNames value */ 2:
-                    message.value = TagNames.internalBinaryRead(reader, reader.uint32(), options, message.value);
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: TagsCandidate, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 confidence = 1; */
-        if (message.confidence !== 0)
-            writer.tag(1, WireType.Varint).int32(message.confidence);
-        /* prosper.v1.TagNames value = 2; */
-        if (message.value)
-            TagNames.internalBinaryWrite(message.value, writer.tag(2, WireType.LengthDelimited).fork(), options).join();
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message prosper.v1.TagsCandidate
- */
-export const TagsCandidate = new TagsCandidate$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class FormTypeCandidate$Type extends MessageType<FormTypeCandidate> {
-    constructor() {
-        super("prosper.v1.FormTypeCandidate", [
-            { no: 1, name: "confidence", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "value", kind: "enum", T: () => ["prosper.v1.FormType", FormType, "FORM_TYPE_"] }
-        ]);
-    }
-    create(value?: PartialMessage<FormTypeCandidate>): FormTypeCandidate {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.confidence = 0;
-        message.value = 0;
-        if (value !== undefined)
-            reflectionMergePartial<FormTypeCandidate>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: FormTypeCandidate): FormTypeCandidate {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* int32 confidence */ 1:
-                    message.confidence = reader.int32();
-                    break;
-                case /* prosper.v1.FormType value */ 2:
-                    message.value = reader.int32();
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: FormTypeCandidate, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 confidence = 1; */
-        if (message.confidence !== 0)
-            writer.tag(1, WireType.Varint).int32(message.confidence);
-        /* prosper.v1.FormType value = 2; */
-        if (message.value !== 0)
-            writer.tag(2, WireType.Varint).int32(message.value);
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message prosper.v1.FormTypeCandidate
- */
-export const FormTypeCandidate = new FormTypeCandidate$Type();
-// @generated message type with reflection information, may provide speed optimized methods
-class SharingTypeCandidate$Type extends MessageType<SharingTypeCandidate> {
-    constructor() {
-        super("prosper.v1.SharingTypeCandidate", [
-            { no: 1, name: "confidence", kind: "scalar", T: 5 /*ScalarType.INT32*/ },
-            { no: 2, name: "value", kind: "enum", T: () => ["prosper.v1.SharingType", SharingType, "SHARING_TYPE_"] }
-        ]);
-    }
-    create(value?: PartialMessage<SharingTypeCandidate>): SharingTypeCandidate {
-        const message = globalThis.Object.create((this.messagePrototype!));
-        message.confidence = 0;
-        message.value = 0;
-        if (value !== undefined)
-            reflectionMergePartial<SharingTypeCandidate>(this, message, value);
-        return message;
-    }
-    internalBinaryRead(reader: IBinaryReader, length: number, options: BinaryReadOptions, target?: SharingTypeCandidate): SharingTypeCandidate {
-        let message = target ?? this.create(), end = reader.pos + length;
-        while (reader.pos < end) {
-            let [fieldNo, wireType] = reader.tag();
-            switch (fieldNo) {
-                case /* int32 confidence */ 1:
-                    message.confidence = reader.int32();
-                    break;
-                case /* prosper.v1.SharingType value */ 2:
-                    message.value = reader.int32();
-                    break;
-                default:
-                    let u = options.readUnknownField;
-                    if (u === "throw")
-                        throw new globalThis.Error(`Unknown field ${fieldNo} (wire type ${wireType}) for ${this.typeName}`);
-                    let d = reader.skip(wireType);
-                    if (u !== false)
-                        (u === true ? UnknownFieldHandler.onRead : u)(this.typeName, message, fieldNo, wireType, d);
-            }
-        }
-        return message;
-    }
-    internalBinaryWrite(message: SharingTypeCandidate, writer: IBinaryWriter, options: BinaryWriteOptions): IBinaryWriter {
-        /* int32 confidence = 1; */
-        if (message.confidence !== 0)
-            writer.tag(1, WireType.Varint).int32(message.confidence);
-        /* prosper.v1.SharingType value = 2; */
-        if (message.value !== 0)
-            writer.tag(2, WireType.Varint).int32(message.value);
-        let u = options.writeUnknownFields;
-        if (u !== false)
-            (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);
-        return writer;
-    }
-}
-/**
- * @generated MessageType for protobuf message prosper.v1.SharingTypeCandidate
- */
-export const SharingTypeCandidate = new SharingTypeCandidate$Type();
+export const DraftOption = new DraftOption$Type();
 // @generated message type with reflection information, may provide speed optimized methods
 class Suggestion$Type extends MessageType<Suggestion> {
     constructor() {
         super("prosper.v1.Suggestion", [
             { no: 1, name: "origins", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => OriginKey },
             { no: 2, name: "recorded_transaction_ids", kind: "scalar", repeat: 1 /*RepeatType.PACKED*/, T: 5 /*ScalarType.INT32*/ },
-            { no: 3, name: "form_type", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => FormTypeCandidate },
-            { no: 4, name: "timestamp", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => TimestampCandidate },
-            { no: 5, name: "amount", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => MoneyCandidate },
-            { no: 6, name: "own_share_amount", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => MoneyCandidate },
-            { no: 7, name: "amount_received", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => MoneyCandidate },
-            { no: 8, name: "account_from_id", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => IdCandidate },
-            { no: 9, name: "account_to_id", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => IdCandidate },
-            { no: 10, name: "category_id", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => IdCandidate },
-            { no: 11, name: "vendor", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => StringCandidate },
-            { no: 12, name: "payer", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => StringCandidate },
-            { no: 13, name: "description", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => StringCandidate },
-            { no: 14, name: "companion", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => StringCandidate },
-            { no: 15, name: "currency", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => StringCandidate },
-            { no: 16, name: "sharing_type", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => SharingTypeCandidate },
-            { no: 17, name: "tags", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => TagsCandidate },
-            { no: 18, name: "trip_name", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => StringCandidate },
-            { no: 19, name: "repayment_category_id", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => IdCandidate },
-            { no: 20, name: "parent_transaction_id", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => IdCandidate },
-            { no: 21, name: "ignored", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
+            { no: 3, name: "options", kind: "message", repeat: 2 /*RepeatType.UNPACKED*/, T: () => DraftOption },
+            { no: 4, name: "ignored", kind: "scalar", T: 8 /*ScalarType.BOOL*/ }
         ]);
     }
     create(value?: PartialMessage<Suggestion>): Suggestion {
         const message = globalThis.Object.create((this.messagePrototype!));
         message.origins = [];
         message.recordedTransactionIds = [];
-        message.formType = [];
-        message.timestamp = [];
-        message.amount = [];
-        message.ownShareAmount = [];
-        message.amountReceived = [];
-        message.accountFromId = [];
-        message.accountToId = [];
-        message.categoryId = [];
-        message.vendor = [];
-        message.payer = [];
-        message.description = [];
-        message.companion = [];
-        message.currency = [];
-        message.sharingType = [];
-        message.tags = [];
-        message.tripName = [];
-        message.repaymentCategoryId = [];
-        message.parentTransactionId = [];
+        message.options = [];
         message.ignored = false;
         if (value !== undefined)
             reflectionMergePartial<Suggestion>(this, message, value);
@@ -5610,61 +5031,10 @@ class Suggestion$Type extends MessageType<Suggestion> {
                     else
                         message.recordedTransactionIds.push(reader.int32());
                     break;
-                case /* repeated prosper.v1.FormTypeCandidate form_type */ 3:
-                    message.formType.push(FormTypeCandidate.internalBinaryRead(reader, reader.uint32(), options));
+                case /* repeated prosper.v1.DraftOption options */ 3:
+                    message.options.push(DraftOption.internalBinaryRead(reader, reader.uint32(), options));
                     break;
-                case /* repeated prosper.v1.TimestampCandidate timestamp */ 4:
-                    message.timestamp.push(TimestampCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.MoneyCandidate amount */ 5:
-                    message.amount.push(MoneyCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.MoneyCandidate own_share_amount */ 6:
-                    message.ownShareAmount.push(MoneyCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.MoneyCandidate amount_received */ 7:
-                    message.amountReceived.push(MoneyCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.IdCandidate account_from_id */ 8:
-                    message.accountFromId.push(IdCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.IdCandidate account_to_id */ 9:
-                    message.accountToId.push(IdCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.IdCandidate category_id */ 10:
-                    message.categoryId.push(IdCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.StringCandidate vendor */ 11:
-                    message.vendor.push(StringCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.StringCandidate payer */ 12:
-                    message.payer.push(StringCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.StringCandidate description */ 13:
-                    message.description.push(StringCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.StringCandidate companion */ 14:
-                    message.companion.push(StringCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.StringCandidate currency */ 15:
-                    message.currency.push(StringCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.SharingTypeCandidate sharing_type */ 16:
-                    message.sharingType.push(SharingTypeCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.TagsCandidate tags */ 17:
-                    message.tags.push(TagsCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.StringCandidate trip_name */ 18:
-                    message.tripName.push(StringCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.IdCandidate repayment_category_id */ 19:
-                    message.repaymentCategoryId.push(IdCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* repeated prosper.v1.IdCandidate parent_transaction_id */ 20:
-                    message.parentTransactionId.push(IdCandidate.internalBinaryRead(reader, reader.uint32(), options));
-                    break;
-                case /* bool ignored */ 21:
+                case /* bool ignored */ 4:
                     message.ignored = reader.bool();
                     break;
                 default:
@@ -5689,63 +5059,12 @@ class Suggestion$Type extends MessageType<Suggestion> {
                 writer.int32(message.recordedTransactionIds[i]);
             writer.join();
         }
-        /* repeated prosper.v1.FormTypeCandidate form_type = 3; */
-        for (let i = 0; i < message.formType.length; i++)
-            FormTypeCandidate.internalBinaryWrite(message.formType[i], writer.tag(3, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.TimestampCandidate timestamp = 4; */
-        for (let i = 0; i < message.timestamp.length; i++)
-            TimestampCandidate.internalBinaryWrite(message.timestamp[i], writer.tag(4, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.MoneyCandidate amount = 5; */
-        for (let i = 0; i < message.amount.length; i++)
-            MoneyCandidate.internalBinaryWrite(message.amount[i], writer.tag(5, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.MoneyCandidate own_share_amount = 6; */
-        for (let i = 0; i < message.ownShareAmount.length; i++)
-            MoneyCandidate.internalBinaryWrite(message.ownShareAmount[i], writer.tag(6, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.MoneyCandidate amount_received = 7; */
-        for (let i = 0; i < message.amountReceived.length; i++)
-            MoneyCandidate.internalBinaryWrite(message.amountReceived[i], writer.tag(7, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.IdCandidate account_from_id = 8; */
-        for (let i = 0; i < message.accountFromId.length; i++)
-            IdCandidate.internalBinaryWrite(message.accountFromId[i], writer.tag(8, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.IdCandidate account_to_id = 9; */
-        for (let i = 0; i < message.accountToId.length; i++)
-            IdCandidate.internalBinaryWrite(message.accountToId[i], writer.tag(9, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.IdCandidate category_id = 10; */
-        for (let i = 0; i < message.categoryId.length; i++)
-            IdCandidate.internalBinaryWrite(message.categoryId[i], writer.tag(10, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.StringCandidate vendor = 11; */
-        for (let i = 0; i < message.vendor.length; i++)
-            StringCandidate.internalBinaryWrite(message.vendor[i], writer.tag(11, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.StringCandidate payer = 12; */
-        for (let i = 0; i < message.payer.length; i++)
-            StringCandidate.internalBinaryWrite(message.payer[i], writer.tag(12, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.StringCandidate description = 13; */
-        for (let i = 0; i < message.description.length; i++)
-            StringCandidate.internalBinaryWrite(message.description[i], writer.tag(13, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.StringCandidate companion = 14; */
-        for (let i = 0; i < message.companion.length; i++)
-            StringCandidate.internalBinaryWrite(message.companion[i], writer.tag(14, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.StringCandidate currency = 15; */
-        for (let i = 0; i < message.currency.length; i++)
-            StringCandidate.internalBinaryWrite(message.currency[i], writer.tag(15, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.SharingTypeCandidate sharing_type = 16; */
-        for (let i = 0; i < message.sharingType.length; i++)
-            SharingTypeCandidate.internalBinaryWrite(message.sharingType[i], writer.tag(16, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.TagsCandidate tags = 17; */
-        for (let i = 0; i < message.tags.length; i++)
-            TagsCandidate.internalBinaryWrite(message.tags[i], writer.tag(17, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.StringCandidate trip_name = 18; */
-        for (let i = 0; i < message.tripName.length; i++)
-            StringCandidate.internalBinaryWrite(message.tripName[i], writer.tag(18, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.IdCandidate repayment_category_id = 19; */
-        for (let i = 0; i < message.repaymentCategoryId.length; i++)
-            IdCandidate.internalBinaryWrite(message.repaymentCategoryId[i], writer.tag(19, WireType.LengthDelimited).fork(), options).join();
-        /* repeated prosper.v1.IdCandidate parent_transaction_id = 20; */
-        for (let i = 0; i < message.parentTransactionId.length; i++)
-            IdCandidate.internalBinaryWrite(message.parentTransactionId[i], writer.tag(20, WireType.LengthDelimited).fork(), options).join();
-        /* bool ignored = 21; */
+        /* repeated prosper.v1.DraftOption options = 3; */
+        for (let i = 0; i < message.options.length; i++)
+            DraftOption.internalBinaryWrite(message.options[i], writer.tag(3, WireType.LengthDelimited).fork(), options).join();
+        /* bool ignored = 4; */
         if (message.ignored !== false)
-            writer.tag(21, WireType.Varint).bool(message.ignored);
+            writer.tag(4, WireType.Varint).bool(message.ignored);
         let u = options.writeUnknownFields;
         if (u !== false)
             (u == true ? UnknownFieldHandler.onWrite : u)(this.typeName, message, writer);

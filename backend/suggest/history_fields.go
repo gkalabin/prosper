@@ -8,34 +8,43 @@ import (
 	"prosper/sliceutil"
 )
 
-// proposeRecordedName proposes the name the suggestion's raw bank text was
-// most frequently recorded under, into the given name field.
-func (h *history) proposeRecordedName(s *prosperv1.Suggestion, field *[]*prosperv1.StringCandidate) {
-	raw := h.snap.OpenBankingDescriptionByExternalID[firstOriginKey(s).Key]
-	if raw == "" {
-		return
-	}
-	if name, ok := h.nameByRawDescription[raw]; ok {
-		*field = append(*field, &prosperv1.StringCandidate{Confidence: confidenceLearned, Value: name})
-	}
+// sharingSuggestion holds the sharing fields history suggests for a draft.
+type sharingSuggestion struct {
+	companion     *string
+	shared        bool
+	ownShareNanos *int64
 }
 
-// proposeSharing proposes the sharing setup for suggestions moving money
-// through the given joint account: split with the usual companion, half
-// the amount as the user's own share.
-func (h *history) proposeSharing(s *prosperv1.Suggestion, account []*prosperv1.IdCandidate) {
+// suggestName returns the vendor, payer, or description the user most
+// frequently records for the origins' raw bank text, or nil when none
+// has been learned.
+func (h *history) suggestName(origins []*prosperv1.OriginKey) *string {
+	if len(origins) == 0 || origins[0].Kind != OriginOpenBanking {
+		return nil
+	}
+	raw := h.snap.OpenBankingDescriptionByExternalID[origins[0].Key]
+	name, ok := h.nameByRawDescription[raw]
+	if !ok {
+		return nil
+	}
+	return &name
+}
+
+// suggestSharing returns the usual companion and, for joint accounts, marks
+// the transaction shared at half the amount rounded to a cent.
+func (h *history) suggestSharing(accountID *int32, amountNanos *int64) sharingSuggestion {
+	var out sharingSuggestion
 	if h.mostFrequentCompanion != "" {
-		s.Companion = append(s.Companion, &prosperv1.StringCandidate{Confidence: confidenceLearned, Value: h.mostFrequentCompanion})
+		out.companion = new(h.mostFrequentCompanion)
 	}
-	accountID, ok := top(account)
-	if !ok || !h.jointAccountIDs[accountID.Value] {
-		return
+	if accountID == nil || !h.jointAccountIDs[*accountID] {
+		return out
 	}
-	s.SharingType = append(s.SharingType, &prosperv1.SharingTypeCandidate{Confidence: confidenceLearned, Value: prosperv1.SharingType_SHARING_TYPE_PAID_SELF_SHARED})
-	if amount, ok := top(s.Amount); ok {
-		ownShareNanos := moneyutil.RoundNanosToCent(amount.ValueNanos / 2)
-		s.OwnShareAmount = append(s.OwnShareAmount, &prosperv1.MoneyCandidate{Confidence: confidenceLearned, ValueNanos: ownShareNanos})
+	out.shared = true
+	if amountNanos != nil {
+		out.ownShareNanos = new(moneyutil.RoundNanosToCent(*amountNanos / 2))
 	}
+	return out
 }
 
 // findMostFrequentCompanion finds the companion the user most frequently splits
@@ -52,14 +61,6 @@ func findMostFrequentCompanion(snap *snapshot.Ledger) string {
 		return ""
 	}
 	return companions[0]
-}
-
-// proposeThirdPartyPayer proposes who usually pays for the user — the
-// prefill for marking an expense as paid by someone else.
-func (h *history) proposeThirdPartyPayer(s *prosperv1.Suggestion) {
-	if h.mostFrequentThirdPartyPayer != "" {
-		s.Payer = append(s.Payer, &prosperv1.StringCandidate{Confidence: confidenceLearned, Value: h.mostFrequentThirdPartyPayer})
-	}
 }
 
 // findMostFrequentThirdPartyPayer finds the most frequent payer on the user's

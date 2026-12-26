@@ -1,29 +1,25 @@
-import {FormType, Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
 import {Bank, BankAccount, fullAccountName} from '@/lib/model/BankAccount';
+import {mustSingleDraft} from '@/lib/model/transaction/Suggestion';
 import {
   Transaction,
   otherPartyNameOrNull,
 } from '@/lib/model/transaction/Transaction';
-import {suggestionFormType} from '@/lib/model/transaction/Suggestion';
 import {
   incomingBankAccount,
   outgoingBankAccount,
 } from '@/lib/model/transaction/Transfer';
-import {winnerString} from '@/lib/txsuggestions/candidate';
 
 // suggestionSummary returns a one-line description of a suggested transaction.
 export function suggestionSummary(suggestion: Suggestion): string {
-  const formType = suggestionFormType(suggestion);
-  switch (formType) {
-    case FormType.INCOME:
-      return winnerString(suggestion.payer, '');
-    case FormType.TRANSFER:
-      return winnerString(suggestion.description, '');
-    case FormType.EXPENSE:
-      return winnerString(suggestion.vendor, '');
-    default:
-      const _exhaustiveCheck: never = formType;
-      throw new Error(`Cannot summarise form type ${_exhaustiveCheck}`);
+  const v = mustSingleDraft(suggestion).variant;
+  switch (v.oneofKind) {
+    case 'income':
+      return v.income.payer ?? '';
+    case 'transfer':
+      return v.transfer.description ?? '';
+    case 'expense':
+      return v.expense.vendor ?? '';
   }
 }
 

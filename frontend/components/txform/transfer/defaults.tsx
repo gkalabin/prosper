@@ -7,14 +7,8 @@ import {Category} from '@/lib/model/Category';
 import {Tag} from '@/lib/model/Tag';
 import {transactionTags} from '@/lib/model/transaction/Transaction';
 import {Transfer} from '@/lib/model/transaction/Transfer';
-import {Suggestion} from '@/lib/grpc/gen/prosper/v1/ledger';
-import {winnerId, winnerMoneyDollar} from '@/lib/txsuggestions/candidate';
-import {
-  suggestionAmount,
-  suggestionDescription,
-  suggestionTagNames,
-  suggestionTimestamp,
-} from '@/lib/model/transaction/Suggestion';
+import {TransferDraft} from '@/lib/grpc/gen/prosper/v1/ledger';
+import {timestampToDate} from '@/lib/grpc/timestamp';
 import {nanosToDollar} from '@/lib/util/util';
 
 export function expenseToTransfer({
@@ -54,37 +48,33 @@ export function incomeToTransfer({
   };
 }
 
-// transferFromSuggestion maps a resolved suggestion's fields into the transfer
+// transferFromDraft maps a suggested TransferDraft into the transfer
 // form values; unset fields keep the form's plain defaults.
-export function transferFromSuggestion({
-  suggestion,
+export function transferFromDraft({
+  transfer,
   categories,
   bankAccounts,
 }: {
-  suggestion: Suggestion;
+  transfer: TransferDraft;
   categories: Category[];
   bankAccounts: BankAccount[];
 }): TransferFormSchema {
   assert(categories.length > 0);
   assert(bankAccounts.length > 0);
-  const amountSent = suggestionAmount(suggestion).dollar();
-  const values: TransferFormSchema = {
-    timestamp: suggestionTimestamp(suggestion),
+  const amountSent = nanosToDollar(transfer.amountSentNanos ?? 0n);
+  return {
+    timestamp: timestampToDate(transfer.timestamp),
     amountSent,
-    amountReceived: winnerMoneyDollar(suggestion.amountReceived, amountSent),
-    description: suggestionDescription(suggestion),
-    categoryId: winnerId(suggestion.categoryId, categories[0].id),
-    fromAccountId: winnerId(
-      suggestion.accountFromId,
-      firstVisibleAccountId(bankAccounts)
+    amountReceived: nanosToDollar(
+      transfer.amountReceivedNanos ?? transfer.amountSentNanos ?? 0n
     ),
-    toAccountId: winnerId(
-      suggestion.accountToId,
-      firstVisibleAccountId(bankAccounts)
-    ),
-    tagNames: suggestionTagNames(suggestion),
+    description: transfer.description ?? null,
+    categoryId: transfer.categoryId ?? categories[0].id,
+    fromAccountId:
+      transfer.fromAccountId ?? firstVisibleAccountId(bankAccounts),
+    toAccountId: transfer.toAccountId ?? firstVisibleAccountId(bankAccounts),
+    tagNames: [...transfer.tagNames],
   };
-  return values;
 }
 
 export function transferFromTransaction({

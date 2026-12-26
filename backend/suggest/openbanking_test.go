@@ -37,6 +37,45 @@ func suggestionsFor(t *testing.T, accounts ...model.AccountTransactions) []*pros
 	return suggestions
 }
 
+func requireSingleDraft(t *testing.T, s *prosperv1.Suggestion) *prosperv1.TransactionDraft {
+	t.Helper()
+	d, err := mustSingleDraft(s)
+	if err != nil {
+		t.Fatalf("mustSingleDraft() error: %v", err)
+	}
+	return d
+}
+
+func requireExpenseDraft(t *testing.T, s *prosperv1.Suggestion) *prosperv1.ExpenseDraft {
+	t.Helper()
+	d := requireSingleDraft(t, s)
+	e := d.GetExpense()
+	if e == nil {
+		t.Fatalf("expected expense draft, got %T", d.GetVariant())
+	}
+	return e
+}
+
+func requireIncomeDraft(t *testing.T, s *prosperv1.Suggestion) *prosperv1.IncomeDraft {
+	t.Helper()
+	d := requireSingleDraft(t, s)
+	in := d.GetIncome()
+	if in == nil {
+		t.Fatalf("expected income draft, got %T", d.GetVariant())
+	}
+	return in
+}
+
+func requireTransferDraft(t *testing.T, s *prosperv1.Suggestion) *prosperv1.TransferDraft {
+	t.Helper()
+	d := requireSingleDraft(t, s)
+	tr := d.GetTransfer()
+	if tr == nil {
+		t.Fatalf("expected transfer draft, got %T", d.GetVariant())
+	}
+	return tr
+}
+
 func TestOpenBankingWithdrawalSuggestion(t *testing.T) {
 	ts := day(0)
 	suggestions := suggestionsFor(t, model.AccountTransactions{
@@ -50,23 +89,18 @@ func TestOpenBankingWithdrawalSuggestion(t *testing.T) {
 	if len(s.Origins) != 1 || s.Origins[0].Key != "w1" {
 		t.Errorf("suggestion origins = %v", s.Origins)
 	}
-	if ft, _ := top(s.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_EXPENSE {
-		t.Errorf("form type = %v, want EXPENSE", ft.GetValue())
+	e := requireExpenseDraft(t, s)
+	if e.GetAmountNanos() != 4_500_000_000 {
+		t.Errorf("amount = %d, want absolute value", e.GetAmountNanos())
 	}
-	if a, _ := top(s.Amount); a.GetValueNanos() != 4_500_000_000 {
-		t.Errorf("amount = %d, want absolute value", a.GetValueNanos())
+	if e.GetAccountId() != bankAccountChecking {
+		t.Errorf("account = %d, want %d", e.GetAccountId(), bankAccountChecking)
 	}
-	if acc, _ := top(s.AccountFromId); acc.GetValue() != bankAccountChecking {
-		t.Errorf("account = %d, want %d", acc.GetValue(), bankAccountChecking)
+	if e.GetVendor() != "ZETTLE *STARBU" {
+		t.Errorf("vendor = %q, want the raw string", e.GetVendor())
 	}
-	if v, _ := top(s.Vendor); v.GetValue() != "ZETTLE *STARBU" {
-		t.Errorf("vendor = %q, want the raw string", v.GetValue())
-	}
-	if v := s.Vendor[0]; v.Confidence != confidenceWeak {
-		t.Errorf("raw vendor confidence = %d, want %d", v.Confidence, confidenceWeak)
-	}
-	if len(s.Payer) != 0 {
-		t.Errorf("withdrawal proposed a payer: %v", s.Payer)
+	if e.Payer != nil {
+		t.Errorf("withdrawal proposed a payer: %v", *e.Payer)
 	}
 }
 
@@ -76,20 +110,12 @@ func TestOpenBankingDepositSuggestion(t *testing.T) {
 		Transactions:      []model.OpenBankingTransaction{bankTx("d1", day(0), "ACME PAYROLL", 7_000_000_000)},
 	})
 	s := suggestions[0]
-	if ft, _ := top(s.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_INCOME {
-		t.Errorf("form type = %v, want INCOME", ft.GetValue())
+	in := requireIncomeDraft(t, s)
+	if in.GetAccountId() != bankAccountChecking {
+		t.Errorf("receiving account = %d, want %d", in.GetAccountId(), bankAccountChecking)
 	}
-	if acc, _ := top(s.AccountToId); acc.GetValue() != bankAccountChecking {
-		t.Errorf("receiving account = %d, want %d", acc.GetValue(), bankAccountChecking)
-	}
-	if len(s.AccountFromId) != 0 {
-		t.Errorf("deposit proposed a deducted-from account: %v", s.AccountFromId)
-	}
-	if p, _ := top(s.Payer); p.GetValue() != "ACME PAYROLL" {
-		t.Errorf("payer = %q, want the raw string", p.GetValue())
-	}
-	if len(s.Vendor) != 0 {
-		t.Errorf("deposit proposed a vendor: %v", s.Vendor)
+	if in.GetPayer() != "ACME PAYROLL" {
+		t.Errorf("payer = %q, want the raw string", in.GetPayer())
 	}
 }
 
@@ -122,22 +148,20 @@ func TestOpenBankingPairsTransfer(t *testing.T) {
 		t.Fatalf("got %d suggestions, want one transfer", len(suggestions))
 	}
 	s := suggestions[0]
-	if ft, _ := top(s.FormType); ft.GetValue() != prosperv1.FormType_FORM_TYPE_TRANSFER {
-		t.Fatalf("form type = %v, want TRANSFER", ft.GetValue())
-	}
+	tr := requireTransferDraft(t, s)
 	if len(s.Origins) != 2 || s.Origins[0].Key != "w1" || s.Origins[1].Key != "d1" {
 		t.Errorf("transfer origins = %v, want withdrawal then deposit", s.Origins)
 	}
-	if from, _ := top(s.AccountFromId); from.GetValue() != bankAccountChecking {
-		t.Errorf("from account = %d, want %d", from.GetValue(), bankAccountChecking)
+	if tr.GetFromAccountId() != bankAccountChecking {
+		t.Errorf("from account = %d, want %d", tr.GetFromAccountId(), bankAccountChecking)
 	}
-	if to, _ := top(s.AccountToId); to.GetValue() != bankAccountSavings {
-		t.Errorf("to account = %d, want %d", to.GetValue(), bankAccountSavings)
+	if tr.GetToAccountId() != bankAccountSavings {
+		t.Errorf("to account = %d, want %d", tr.GetToAccountId(), bankAccountSavings)
 	}
-	if ts, _ := top(s.Timestamp); !ts.Value.AsTime().Equal(withdrawalTime) {
-		t.Errorf("timestamp = %v, want the withdrawal's %v", ts.Value.AsTime(), withdrawalTime)
+	if !tr.GetTimestamp().AsTime().Equal(withdrawalTime) {
+		t.Errorf("timestamp = %v, want the withdrawal's %v", tr.GetTimestamp().AsTime(), withdrawalTime)
 	}
-	if desc, _ := top(s.Description); desc.GetValue() != "To savings" {
-		t.Errorf("description = %q, want the withdrawal's raw string", desc.GetValue())
+	if tr.GetDescription() != "To savings" {
+		t.Errorf("description = %q, want the withdrawal's raw string", tr.GetDescription())
 	}
 }

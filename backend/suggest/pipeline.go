@@ -76,8 +76,8 @@ func (p *Pipeline) Suggest(ctx context.Context, userID int32) ([]*prosperv1.Sugg
 // the first origin so the list doesn't shuffle between refreshes.
 func sortSuggestions(suggestions []*prosperv1.Suggestion) {
 	slices.SortStableFunc(suggestions, func(a, b *prosperv1.Suggestion) int {
-		at, aok := top(a.Timestamp)
-		bt, bok := top(b.Timestamp)
+		at, aok := suggestionTimestamp(a)
+		bt, bok := suggestionTimestamp(b)
 		if aok != bok {
 			// Suggestions without a timestamp sink to the bottom.
 			if aok {
@@ -86,7 +86,7 @@ func sortSuggestions(suggestions []*prosperv1.Suggestion) {
 			return 1
 		}
 		if aok {
-			if c := bt.Value.AsTime().Compare(at.Value.AsTime()); c != 0 {
+			if c := bt.Compare(at); c != 0 {
 				return c
 			}
 		}
